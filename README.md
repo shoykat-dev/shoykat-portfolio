@@ -5,7 +5,7 @@ project. Projects, blog posts, skills, timeline entries and contact messages
 live in Postgres and are managed from a secure admin dashboard — nothing is
 hardcoded in production.
 
-**Live demo:** _TODO — add the Vercel URL after deployment._
+**Live demo:** https://shoykat-portfolio.vercel.app
 
 ## Features
 

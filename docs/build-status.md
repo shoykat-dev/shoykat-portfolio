@@ -67,16 +67,30 @@ implemented in code versus what still needs live setup/verification.
   GitHub/Vercel deployment, live-link placeholder), `.env.example`
   (names only, no secrets), `.gitignore` excluding env files.
 
-## Pending live setup / verification (not done in this phase)
+## Live setup progress
 
-- Create the Supabase project; run schema + seed SQL; create the admin
-  user; disable public sign-ups; confirm the storage bucket.
-- Set environment variables locally and in Vercel
-  (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, optional `GITHUB_TOKEN`,
-  `ANALYTICS_SALT`).
-- Create the GitHub repository and push (local repo only in this phase).
-- Deploy to Vercel; replace the README live-demo placeholder.
+- GitHub repository created and pushed:
+  https://github.com/shoykat-dev/shoykat-portfolio (all 79 files on main).
+- Supabase free project `shoykat-portfolio` created in Singapore
+  (ap-southeast-1), ref `augnlvpjrskmqgrrmmip`. Schema and seed SQL ran
+  successfully (profile 1, projects 6, tags 15, project_tags 20,
+  blog_posts 3, skills 11, timeline 4, messages 0). The
+  `portfolio-images` bucket exists and is public, and public sign-ups
+  are disabled. An admin invitation was sent to
+  developer.shoykat@gmail.com; admin login verification waits until the
+  owner accepts it and sets his own password.
+- Vercel project `shoykat-portfolio` was created importing the GitHub
+  repo, with `ADMIN_EMAIL`, `GITHUB_USERNAME`,
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
+  `NEXT_PUBLIC_SITE_URL` env vars set for Production and Preview
+  (`ANALYTICS_SALT` unset).
+- Production deployment is live at https://shoykat-portfolio.vercel.app
+  (Ready, commit `2e03e46`, verified 2026-12-07). Home, `/projects`
+  (6 projects), `/blog` (3 articles), `/resume` and `/admin/login`
+  load on the production URL. The previous `shoykat-protfolio`
+  project/site was not touched.
+
+## Pending live setup / verification
 - Live verification of every checklist item on the production URL:
   admin login/logout, CRUD for projects/blog/skills/timeline, image
   upload, contact form → inbox → mark read/delete, analytics counters,
