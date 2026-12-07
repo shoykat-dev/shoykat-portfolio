@@ -1,0 +1,155 @@
+# Shoykat Hossain Sabbir — Personal Portfolio Platform
+
+A database-backed personal portfolio web application built as a university
+project. Projects, blog posts, skills, timeline entries and contact messages
+live in Postgres and are managed from a secure admin dashboard — nothing is
+hardcoded in production.
+
+**Live demo:** _TODO — add the Vercel URL after deployment._
+
+## Features
+
+### Public site
+- Sticky responsive navigation with an accessible mobile drawer
+  (keyboard support, Escape to close, `aria-expanded`, visible focus states)
+- Hero with dynamic typing effect and interactive focus-area tabs
+- Downloadable PDF resume plus a printable `/resume` page
+- Experience & education timeline from the database, expandable entries
+- Project showcase from the database with search and multi-tag filtering
+  (reflected in the URL), dedicated detail pages with architecture notes,
+  challenges, live demo and GitHub links
+- Markdown blog with syntax-highlighted code blocks, reading time,
+  category/tags, category filtering and view counter
+- Public skills section with proficiency levels
+- Contact form that saves messages to the database inbox
+- GitHub repositories section via the GitHub REST API (graceful fallback;
+  contribution graph appears when a server-side token is configured)
+- Dark/light theme toggle; first visit follows the OS preference and the
+  manual choice is remembered
+- Loading, empty, error and 404 states; per-page metadata, sitemap, robots
+
+### Admin dashboard (`/admin`)
+- Supabase Auth login (JWT session, hashed passwords), no public signup
+- Middleware route protection plus server-side admin authorization re-checked
+  on every mutation, and Row Level Security in the database
+- Full CRUD for projects (including cloud image upload/replace/delete),
+  blog posts (live Markdown preview with the same renderer as the public
+  blog), skills/proficiency and timeline items
+- Draft/published status — drafts never appear publicly
+- Message inbox: view, mark as read, delete
+- Analytics: total page views, most-viewed project, unread messages count
+- Delete confirmations on every destructive action
+
+### Analytics & privacy
+Page views and project/blog views are deduplicated per visitor per day using
+a salted SHA-256 visitor hash (raw IP addresses are never stored), and
+counters increment atomically through Postgres RPC functions.
+
+## Tech stack
+
+- **Framework:** Next.js (App Router) + TypeScript
+- **UI:** Tailwind CSS, shadcn-style components, Lucide icons, Framer Motion
+- **Database / Auth / Storage:** Supabase (Postgres, Auth, Storage, RLS)
+- **Forms & validation:** React Hook Form + Zod
+- **Blog:** react-markdown + remark-gfm + rehype-highlight
+- **Theme:** next-themes (system preference first)
+- **Deployment:** Vercel
+
+## Local setup
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values below
+npm run dev                  # http://localhost:3000
+```
+
+Without Supabase environment variables the public pages render clearly
+structured seed/fallback content for preview, while admin login and the
+contact form honestly report that setup is required instead of pretending
+to save. Production always reads from Supabase.
+
+Useful scripts:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run start
+```
+
+## Environment variables
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon/public key (RLS protects data) |
+| `NEXT_PUBLIC_SITE_URL` | Yes | Public site URL, e.g. `https://your-app.vercel.app` |
+| `ADMIN_EMAIL` | Yes | The only email allowed into `/admin` |
+| `GITHUB_USERNAME` | No | Defaults to `shoykat-dev` |
+| `GITHUB_TOKEN` | No | Server-only; enables contribution graph + higher API limits |
+| `ANALYTICS_SALT` | No | Server-only salt for visitor hashing |
+
+Never commit real values. `.env.local` is git-ignored; only `.env.example`
+(variable names only) is committed.
+
+## Supabase setup
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run `supabase/migrations/20261207000001_schema.sql`
+   (tables, indexes, RLS policies, storage bucket, analytics RPCs).
+   If the admin email differs from `developer.shoykat@gmail.com`, update it
+   in the `is_admin()` function before running.
+3. Run `supabase/migrations/20261207000002_seed.sql` to load demo content
+   (profile, 6 projects with tags, 3 blog posts, 11 skills, timeline).
+4. In **Authentication → Users**, create the admin user with the
+   `ADMIN_EMAIL` address and a strong password. Then in
+   **Authentication → Providers → Email**, disable public sign-ups so only
+   the owner account exists.
+5. In **Project Settings → API**, copy the project URL and anon key into
+   `.env.local` (and later into Vercel).
+6. Confirm the `portfolio-images` storage bucket exists (the schema
+   migration creates it) — public read, admin-only write.
+
+## Deployment (GitHub + Vercel)
+
+1. Create a GitHub repository (suggested name: `shoykat-portfolio`) and push:
+
+   ```bash
+   git remote add origin https://github.com/shoykat-dev/shoykat-portfolio.git
+   git push -u origin main
+   ```
+
+2. In [Vercel](https://vercel.com), import the repository. The framework
+   preset is detected as Next.js automatically.
+3. Add every environment variable from the table above in
+   **Project Settings → Environment Variables** (Production and Preview).
+   Set `NEXT_PUBLIC_SITE_URL` to the production Vercel URL.
+4. Deploy, then verify on the live URL: public pages, admin login,
+   project/blog/skill CRUD, image upload, contact form → inbox,
+   analytics counters, dark/light mode and the mobile drawer.
+5. Replace the **Live demo** placeholder at the top of this README with the
+   production URL and push again.
+
+## Project structure
+
+```text
+src/
+  app/            Routes: home, projects, blog, resume, admin, api/views
+  components/     Header, hero, cards, forms, admin forms, UI primitives
+  lib/            Data access, server actions, GitHub API, Supabase clients
+supabase/
+  migrations/     Schema + RLS + storage, then seed content
+docs/
+  requirement-checklist.md   Acceptance contract (live-verification based)
+  build-status.md            Implemented in code vs pending live setup
+public/
+  resume.pdf, profile.jpg, projects/*.svg
+```
+
+## Requirement traceability
+
+The assignment requirements are tracked in
+[`docs/requirement-checklist.md`](docs/requirement-checklist.md). An item is
+only ticked after it is tested on the live deployed site; current code vs
+pending live-verification status is in
+[`docs/build-status.md`](docs/build-status.md).

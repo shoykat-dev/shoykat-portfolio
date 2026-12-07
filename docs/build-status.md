@@ -1,0 +1,116 @@
+# Build status
+
+Local codebase build for the Portfolio Project assignment.
+Rule from `docs/requirement-checklist.md`: checklist items stay unticked
+until verified on the live deployed site. This file maps what is
+implemented in code versus what still needs live setup/verification.
+
+## Implemented in code
+
+### Public site
+- Sticky responsive nav; accessible mobile drawer (Escape, aria-expanded,
+  focus handling); active-link state.
+- Hero typing effect + interactive focus-area tabs; profile photo card.
+- Resume PDF download (`public/resume.pdf`) and printable `/resume` page.
+- DB-backed expandable experience/education timeline.
+- DB-backed projects with search + multi-tag filter in the URL;
+  `/projects/[slug]` with architecture notes, challenges, live/GitHub links.
+- Markdown blog list/detail: syntax highlighting, reading time,
+  category/tags, category filter, view counter.
+- Public skills with proficiency bars (accessible progressbar roles).
+- Contact form (React Hook Form + Zod client validation, server action
+  re-validates and inserts into `messages`; honest setup-required error
+  when Supabase env vars are missing).
+- GitHub repositories via REST API with 1-hour cache and graceful fallback;
+  contribution graph rendered when server-only `GITHUB_TOKEN` is set.
+- Dark/light toggle via next-themes: OS preference first, manual choice
+  persisted. Loading, empty, error and 404 states. Metadata, sitemap,
+  robots. `overflow-x: clip` plus responsive grids for no horizontal scroll.
+
+### Admin
+- Supabase Auth login/logout; no public signup UI; setup-required state on
+  the login page until env vars exist.
+- Middleware guards `/admin/*` (except login); every server action
+  re-checks the session and `ADMIN_EMAIL`; RLS enforces the same in DB.
+- Dashboard analytics: total page views, most-viewed project, unread
+  messages, project/post totals.
+- Full CRUD: projects (Supabase Storage image upload, replace deletes the
+  old file after save, delete removes the stored image), blog posts with
+  live Markdown preview using the public renderer, skills/proficiency,
+  timeline items. Draft/published handling; delete confirmations.
+- Message inbox: list, mark read, delete, unread badge/count.
+
+### Analytics
+- `POST /api/views`: page views and project/blog entity views.
+- Salted SHA-256 visitor hash (no raw IP stored), unique constraints
+  deduplicate per visitor/day, client session dedupe, atomic counter
+  increments via `increment_project_view` / `increment_blog_view` RPCs.
+
+### Database & content
+- `supabase/migrations/20261207000001_schema.sql`: all tables
+  (site_profile, projects, tags, project_tags, blog_posts, skills,
+  timeline_items, messages, page_views, view_events), indexes,
+  constraints, updated_at triggers, RLS policies (public read published
+  only, public insert messages/analytics only, admin full access),
+  `portfolio-images` storage bucket + policies, analytics RPCs.
+- `supabase/migrations/20261207000002_seed.sql`: profile, 6 published
+  projects with varied tags, 3 published blog posts (code blocks included),
+  11 skills, experience/education timeline. Mirrors `src/lib/seed-data.ts`,
+  which is only a preview fallback when Supabase env vars are missing.
+- Real content only: neutral "WordPress Developer" headline (no Co-Leader /
+  Senior Executive title), LeadGen Pro and existing portfolio links,
+  editable case-study entries with no invented clients or metrics.
+- `public/resume.pdf` and `public/profile.jpg` copied from verified files.
+
+### Docs & config
+- `README.md` (features, stack, setup, env vars, Supabase setup,
+  GitHub/Vercel deployment, live-link placeholder), `.env.example`
+  (names only, no secrets), `.gitignore` excluding env files.
+
+## Pending live setup / verification (not done in this phase)
+
+- Create the Supabase project; run schema + seed SQL; create the admin
+  user; disable public sign-ups; confirm the storage bucket.
+- Set environment variables locally and in Vercel
+  (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, optional `GITHUB_TOKEN`,
+  `ANALYTICS_SALT`).
+- Create the GitHub repository and push (local repo only in this phase).
+- Deploy to Vercel; replace the README live-demo placeholder.
+- Live verification of every checklist item on the production URL:
+  admin login/logout, CRUD for projects/blog/skills/timeline, image
+  upload, contact form → inbox → mark read/delete, analytics counters,
+  search/multi-tag filter, dark/light + OS preference, mobile drawer,
+  responsive widths 360/768/1024/1440 with no horizontal overflow.
+- Confirm final job title (Co-Leader vs Senior Executive) before using it
+  anywhere; current copy uses the neutral "WordPress Developer".
+- Contribution graph needs a server-only `GITHUB_TOKEN`; without it the
+  repositories section still satisfies the bonus wording.
+
+## Verification performed locally
+
+Local verification on 2026-12-07 (no Supabase env vars configured, so
+public pages used the seed fallback and admin showed its setup state):
+
+- `npm install` — 491 packages installed successfully.
+- `npm run typecheck` — clean, no errors.
+- `npm run lint` — clean, no errors or warnings.
+- `npm run build` — production build succeeded; all 25 routes listed.
+- Route smoke tests against `npm run start` (port 3100): `/`, `/projects`,
+  filtered `/projects?q=woocommerce&tags=wordpress&tags=woocommerce`
+  (match present, non-match excluded), `/projects/leadgen-pro`
+  (architecture/challenges/live/GitHub sections present), `/blog`,
+  `/blog?category=WordPress`, `/blog/wordpress-speed-checklist`
+  (syntax-highlighting classes + reading time present), `/resume`,
+  `/admin/login` (honest setup-required state), `/sitemap.xml`,
+  `/robots.txt`, `/resume.pdf`, `/profile.jpg` all returned 200;
+  `/admin` and `/admin/projects` returned 307 to `/admin/login?setup=1`;
+  unknown route returned the 404 page.
+- `POST /api/views` without Supabase returned
+  `{"ok":false,"setupRequired":true}` instead of pretending to record.
+- GitHub section loaded live repositories for `shoykat-dev` during the
+  home-page smoke test.
+- Requirement checklist remains 97 unticked / 0 ticked items, per its
+  live-verification rule.
+
+Local success does not tick any live checklist item.
