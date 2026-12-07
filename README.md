@@ -43,7 +43,10 @@ hardcoded in production.
 ### Analytics & privacy
 Page views and project/blog views are deduplicated per visitor per day using
 a salted SHA-256 visitor hash (raw IP addresses are never stored), and
-counters increment atomically through Postgres RPC functions.
+counters increment atomically through Postgres RPC functions. Set
+`ANALYTICS_SALT` to a long random server-only value in production; without
+it a random per-process salt is used instead of any known constant, so
+deduplication only holds within a single server process.
 
 ## Tech stack
 
@@ -87,7 +90,7 @@ npm run start
 | `ADMIN_EMAIL` | Yes | The only email allowed into `/admin` |
 | `GITHUB_USERNAME` | No | Defaults to `shoykat-dev` |
 | `GITHUB_TOKEN` | No | Server-only; enables contribution graph + higher API limits |
-| `ANALYTICS_SALT` | No | Server-only salt for visitor hashing |
+| `ANALYTICS_SALT` | Recommended | Server-only long random salt for visitor hashing. Set it in production so deduplication is stable across instances; without it a random per-process salt is used (never a known constant), so dedupe only holds within one server process |
 
 Never commit real values. `.env.local` is git-ignored; only `.env.example`
 (variable names only) is committed.
@@ -101,14 +104,21 @@ Never commit real values. `.env.local` is git-ignored; only `.env.example`
    in the `is_admin()` function before running.
 3. Run `supabase/migrations/20261207000002_seed.sql` to load demo content
    (profile, 6 projects with tags, 3 blog posts, 11 skills, timeline).
-4. In **Authentication → Users**, create the admin user with the
+   Re-running it never overwrites existing rows.
+4. Run `supabase/migrations/20261207000003_hardening.sql` (idempotent).
+   This is required for a database created before the hardening was folded
+   into the schema migration: draft-tag RLS, constrained public inserts,
+   published-only view counters, least-privilege grants and storage
+   bucket limits. The app code also works before it is applied.
+5. In **Authentication → Users**, create the admin user with the
    `ADMIN_EMAIL` address and a strong password. Then in
    **Authentication → Providers → Email**, disable public sign-ups so only
    the owner account exists.
-5. In **Project Settings → API**, copy the project URL and anon key into
+6. In **Project Settings → API**, copy the project URL and anon key into
    `.env.local` (and later into Vercel).
-6. Confirm the `portfolio-images` storage bucket exists (the schema
-   migration creates it) — public read, admin-only write.
+7. Confirm the `portfolio-images` storage bucket exists (the schema
+   migration creates it) — public read, admin-only write, 5 MB raster
+   images only (JPG/PNG/WebP/GIF; SVG upload is not allowed).
 
 ## Deployment (GitHub + Vercel)
 
@@ -127,8 +137,8 @@ Never commit real values. `.env.local` is git-ignored; only `.env.example`
 4. Deploy, then verify on the live URL: public pages, admin login,
    project/blog/skill CRUD, image upload, contact form → inbox,
    analytics counters, dark/light mode and the mobile drawer.
-5. Replace the **Live demo** placeholder at the top of this README with the
-   production URL and push again.
+5. Confirm the **Live demo** link at the top of this README points to the
+   production URL.
 
 ## Project structure
 

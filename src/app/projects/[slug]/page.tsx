@@ -7,6 +7,7 @@ import { ViewTracker } from "@/components/view-tracker";
 import { Badge } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
 import { getProjectBySlug } from "@/lib/data";
+import { isAllowedImageUrl, isSvgImageUrl } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -16,7 +17,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) return { title: "Project not found" };
-  return { title: project.title, description: project.summary };
+  return {
+    title: project.title,
+    description: project.summary,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      type: "article",
+      url: `/projects/${project.slug}`,
+      title: project.title,
+      description: project.summary,
+      images: isAllowedImageUrl(project.coverImageUrl) ? [project.coverImageUrl] : undefined,
+    },
+  };
 }
 
 export default async function ProjectDetailPage({
@@ -47,12 +59,13 @@ export default async function ProjectDetailPage({
         </span>
       </div>
 
-      {project.coverImageUrl && (
+      {isAllowedImageUrl(project.coverImageUrl) && (
         <Image
           src={project.coverImageUrl}
           alt={`${project.title} cover image`}
           width={1200}
           height={675}
+          unoptimized={isSvgImageUrl(project.coverImageUrl)}
           className="mt-8 aspect-[16/9] w-full rounded-2xl border border-[var(--border)] object-cover"
         />
       )}
@@ -72,17 +85,17 @@ export default async function ProjectDetailPage({
 
       <section className="mt-10">
         <h2 className="text-xl font-bold">Overview</h2>
-        <p className="mt-3 leading-relaxed text-[var(--muted-foreground)]">{project.description}</p>
+        <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{project.description}</p>
       </section>
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">Architecture notes</h2>
-        <p className="mt-3 leading-relaxed text-[var(--muted-foreground)]">{project.architectureNotes}</p>
+        <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{project.architectureNotes}</p>
       </section>
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">Challenges faced</h2>
-        <p className="mt-3 leading-relaxed text-[var(--muted-foreground)]">{project.challenges}</p>
+        <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{project.challenges}</p>
       </section>
     </article>
   );

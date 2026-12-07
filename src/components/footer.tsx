@@ -4,7 +4,7 @@ import type { Profile } from "@/lib/types";
 
 export function Footer({ profile }: { profile: Profile }) {
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--surface)]">
+    <footer className="site-footer border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-3">
         <div>
           <p className="font-bold">{profile.name}</p>

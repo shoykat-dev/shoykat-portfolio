@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { logoutAction } from "@/lib/actions";
-import { adminEmail, isSupabaseConfigured } from "@/lib/supabase/config";
+import { isAdminEmail, isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const ADMIN_LINKS = [
@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const {
     data: { user },
   } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  if (!user || (adminEmail && user.email?.toLowerCase() !== adminEmail)) {
+  if (!user || !isAdminEmail(user.email)) {
     redirect("/admin/login");
   }
 

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { ArrowLeft, CalendarDays, Clock3, Eye } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/markdown";
 import { ViewTracker } from "@/components/view-tracker";
 import { Badge } from "@/components/ui/card";
 import { getBlogPostBySlug } from "@/lib/data";
-import { formatDate, readingTime } from "@/lib/utils";
+import { formatDate, isAllowedImageUrl, isSvgImageUrl, readingTime } from "@/lib/utils";
 
 export async function generateMetadata({
   params,
@@ -16,7 +17,19 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getBlogPostBySlug(slug);
   if (!post) return { title: "Article not found" };
-  return { title: post.title, description: post.excerpt };
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      type: "article",
+      url: `/blog/${post.slug}`,
+      title: post.title,
+      description: post.excerpt,
+      publishedTime: post.publishedAt ?? undefined,
+      images: isAllowedImageUrl(post.coverImageUrl) ? [post.coverImageUrl] : undefined,
+    },
+  };
 }
 
 export default async function BlogDetailPage({
@@ -53,6 +66,17 @@ export default async function BlogDetailPage({
           <span key={tag} className="rounded-full bg-[var(--muted)] px-2.5 py-0.5 text-xs">#{tag}</span>
         ))}
       </div>
+
+      {isAllowedImageUrl(post.coverImageUrl) && (
+        <Image
+          src={post.coverImageUrl}
+          alt={`${post.title} cover image`}
+          width={1200}
+          height={675}
+          unoptimized={isSvgImageUrl(post.coverImageUrl)}
+          className="mt-8 aspect-[16/9] w-full rounded-2xl border border-[var(--border)] object-cover"
+        />
+      )}
 
       <div className="mt-8">
         <Markdown content={post.contentMd} />

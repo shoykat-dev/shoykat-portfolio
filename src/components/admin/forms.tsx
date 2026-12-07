@@ -58,12 +58,12 @@ export function ProjectForm({ project }: { project?: Project }) {
       </div>
       <div>
         <Label htmlFor="image">Cover image upload (cloud storage)</Label>
-        <Input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" />
-        <p className="mt-1 text-xs text-[var(--muted-foreground)]">JPG, PNG, WebP, GIF or SVG, up to 5 MB. Uploading replaces the current image.</p>
+        <Input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+        <p className="mt-1 text-xs text-[var(--muted-foreground)]">JPG, PNG, WebP or GIF, up to 5 MB (SVG upload is not allowed). Uploading replaces the current image.</p>
       </div>
       <div>
         <Label htmlFor="coverImageUrl">…or cover image URL</Label>
-        <Input id="coverImageUrl" name="coverImageUrl" defaultValue={project?.coverImageUrl ?? ""} placeholder="https://…" />
+        <Input id="coverImageUrl" name="coverImageUrl" defaultValue={project?.coverImageUrl ?? ""} placeholder="/projects/cover.svg or Supabase storage URL" />
       </div>
       <div>
         <Label htmlFor="liveUrl">Live demo URL</Label>
@@ -123,7 +123,7 @@ export function BlogForm({ post }: { post?: BlogPost }) {
       </div>
       <div className="sm:col-span-2">
         <Label htmlFor="coverImageUrl">Cover image URL (optional)</Label>
-        <Input id="coverImageUrl" name="coverImageUrl" defaultValue={post?.coverImageUrl ?? ""} placeholder="https://…" />
+        <Input id="coverImageUrl" name="coverImageUrl" defaultValue={post?.coverImageUrl ?? ""} placeholder="/projects/cover.svg or Supabase storage URL" />
       </div>
       <div>
         <Label htmlFor="contentMd">Markdown content</Label>

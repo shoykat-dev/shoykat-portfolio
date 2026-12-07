@@ -13,16 +13,21 @@ const LEVEL_CLASSES = [
 ];
 
 export async function GithubSection() {
-  const [repos, calendar] = await Promise.all([getGithubRepos(), getContributionCalendar()]);
+  const [reposResult, calendarResult] = await Promise.all([getGithubRepos(), getContributionCalendar()]);
+  const repos = reposResult.repos;
+  const calendar = calendarResult.weeks;
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="github-heading">
       <SectionHeading
+        id="github-heading"
         title="GitHub activity"
         description={`Live repositories from github.com/${githubUsername}, loaded through the GitHub API.`}
       />
-      {repos.length === 0 ? (
+      {reposResult.status !== "ok" ? (
         <Card className="p-6 text-sm text-[var(--muted-foreground)]">
-          Repositories could not be loaded right now.{" "}
+          {reposResult.status === "empty"
+            ? "No public repositories to show yet. "
+            : "Repositories could not be loaded right now. "}
           <a
             href={`https://github.com/${githubUsername}`}
             target="_blank"
@@ -80,6 +85,24 @@ export async function GithubSection() {
           </div>
         </Card>
       )}
+    </section>
+  );
+}
+
+export function GithubSectionFallback() {
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="github-heading" aria-busy="true">
+      <SectionHeading
+        id="github-heading"
+        title="GitHub activity"
+        description={`Live repositories from github.com/${githubUsername}, loaded through the GitHub API.`}
+      />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+        {[0, 1, 2].map((item) => (
+          <div key={item} className="h-36 animate-pulse rounded-2xl border border-[var(--border)] bg-[var(--surface)]" />
+        ))}
+      </div>
+      <p className="sr-only" role="status">Loading GitHub repositories…</p>
     </section>
   );
 }

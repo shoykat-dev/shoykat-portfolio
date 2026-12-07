@@ -2,18 +2,23 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send } from "lucide-react";
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { submitContactAction, type ActionState } from "@/lib/actions";
 import { Button } from "./ui/button";
 import { Input, Label, Textarea } from "./ui/input";
 
+// Lengths mirror the messages table constraints in the schema migration.
 const schema = z.object({
-  name: z.string().trim().min(2, "Please enter your name."),
-  email: z.string().trim().email("Please enter a valid email address."),
-  subject: z.string().trim().max(160).optional(),
-  message: z.string().trim().min(10, "Please write a little more (10+ characters)."),
+  name: z.string().trim().min(2, "Please enter your name.").max(120, "Name is too long."),
+  email: z.string().trim().email("Please enter a valid email address.").max(254, "Email is too long."),
+  subject: z.string().trim().max(160, "Subject is too long.").optional(),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Please write a little more (10+ characters).")
+    .max(5000, "Message is too long (5000 characters maximum)."),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -21,27 +26,29 @@ const initialState: ActionState = { ok: false, message: "" };
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContactAction, initialState);
-  const formRef = useRef<HTMLFormElement>(null);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [state.ok]);
+    if (state.ok) reset();
+  }, [reset, state.ok]);
+
+  const onSubmit = handleSubmit((values) => {
+    const formData = new FormData();
+    formData.set("name", values.name);
+    formData.set("email", values.email);
+    formData.set("subject", values.subject ?? "");
+    formData.set("message", values.message);
+    startTransition(() => formAction(formData));
+  });
 
   return (
     <form
-      ref={formRef}
-      action={formAction}
-      onSubmit={(event) => {
-        // Client-side validation first; valid submissions continue to the
-        // server action which validates again and saves to the database.
-        void handleSubmit(() => undefined)(event);
-        if (Object.keys(errors).length > 0) event.preventDefault();
-      }}
+      onSubmit={onSubmit}
       className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-2 sm:p-6"
       noValidate
     >

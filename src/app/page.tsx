@@ -1,7 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import { BlogCard, ProjectCard } from "@/components/cards";
 import { ContactForm } from "@/components/contact-form";
-import { GithubSection } from "@/components/github-section";
+import { Suspense } from "react";
+import { GithubSection, GithubSectionFallback } from "@/components/github-section";
 import { Hero } from "@/components/hero";
 import { SectionHeading, SkillsGrid, Timeline } from "@/components/sections";
 import { ButtonLink } from "@/components/ui/button";
@@ -24,19 +25,19 @@ export default async function HomePage() {
 
       <section className="border-y border-[var(--border)] bg-[var(--surface)]" aria-labelledby="skills-heading">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-          <SectionHeading title="Skills" description="Tools and technologies I use, with self-rated proficiency managed from the admin dashboard." />
+          <SectionHeading id="skills-heading" title="Skills" description="Tools and technologies I use, with self-rated proficiency managed from the admin dashboard." />
           <SkillsGrid skills={skills} />
         </div>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="timeline-heading">
-        <SectionHeading title="Experience & education" description="Select any entry to expand its details." />
+        <SectionHeading id="timeline-heading" title="Experience & education" description="Select any entry to expand its details." />
         <Timeline items={timeline} />
       </section>
 
       <section className="border-y border-[var(--border)] bg-[var(--surface)]" aria-labelledby="projects-heading">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-          <SectionHeading title="Featured projects" description="Selected work loaded from the database." />
+          <SectionHeading id="projects-heading" title="Featured projects" description="Selected work loaded from the database." />
           {showcase.length === 0 ? (
             <p className="text-sm text-[var(--muted-foreground)]">Projects will appear here once published in the admin dashboard.</p>
           ) : (
@@ -54,11 +55,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <GithubSection />
+      <Suspense fallback={<GithubSectionFallback />}>
+        <GithubSection />
+      </Suspense>
 
       <section className="border-y border-[var(--border)] bg-[var(--surface)]" aria-labelledby="blog-heading">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
-          <SectionHeading title="Latest articles" description="Notes on WordPress, design workflow and modern web development." />
+          <SectionHeading id="blog-heading" title="Latest articles" description="Notes on WordPress, design workflow and modern web development." />
           {posts.length === 0 ? (
             <p className="text-sm text-[var(--muted-foreground)]">Articles will appear here once published in the admin dashboard.</p>
           ) : (
@@ -78,6 +81,7 @@ export default async function HomePage() {
 
       <section id="contact" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6" aria-labelledby="contact-heading">
         <SectionHeading
+          id="contact-heading"
           title="Contact"
           description={`Send a message below, or email me directly at ${profile.email}. Messages are saved to the site inbox.`}
         />

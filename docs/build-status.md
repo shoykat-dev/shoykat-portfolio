@@ -64,7 +64,7 @@ implemented in code versus what still needs live setup/verification.
 
 ### Docs & config
 - `README.md` (features, stack, setup, env vars, Supabase setup,
-  GitHub/Vercel deployment, live-link placeholder), `.env.example`
+  GitHub/Vercel deployment, live link), `.env.example`
   (names only, no secrets), `.gitignore` excluding env files.
 
 ## Live setup progress
@@ -91,6 +91,13 @@ implemented in code versus what still needs live setup/verification.
   project/site was not touched.
 
 ## Pending live setup / verification
+- Apply `supabase/migrations/20261207000003_hardening.sql` to the live
+  Supabase project (idempotent). Code works with the current live schema;
+  the migration adds draft-tag RLS, constrained public inserts,
+  published-only view counters, least-privilege grants and bucket limits.
+- Set a long random `ANALYTICS_SALT` in Vercel (Production + Preview).
+  Until then a random per-process salt is used, so view deduplication
+  only holds within one server process.
 - Live verification of every checklist item on the production URL:
   admin login/logout, CRUD for projects/blog/skills/timeline, image
   upload, contact form → inbox → mark read/delete, analytics counters,
@@ -128,3 +135,16 @@ public pages used the seed fallback and admin showed its setup state):
   live-verification rule.
 
 Local success does not tick any live checklist item.
+
+## Audit-fix pass (local, 2026-12-07)
+
+Seed fallback now applies only when Supabase is unconfigured; configured
+query errors throw/log instead of resurrecting seed content. CRUD verifies
+exactly one affected row, tag sync dedupes/checks/restores, image URLs are
+allow-listed with SVG-upload disallowed and shared-image reference checks,
+the mobile drawer traps focus, `ADMIN_EMAIL` fails closed, GitHub loading
+is Suspense-wrapped with a timeout and distinct error/empty states, view
+tracking validates published entities and only marks success after the
+server confirms, and accessibility/print/metadata issues from the audit
+were addressed. Typecheck, lint and production build pass locally; live
+verification is still pending per the checklist rule.

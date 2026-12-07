@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { adminEmail, isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./config";
+import { isAdminEmail, isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./config";
 
 /**
  * Refreshes the Supabase session and guards every /admin route except login.
@@ -41,9 +41,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAdmin = Boolean(
-    user && (!adminEmail || user.email?.toLowerCase() === adminEmail),
-  );
+  const isAdmin = Boolean(user && isAdminEmail(user.email));
 
   if (isAdminRoute && !isLoginRoute && !isAdmin) {
     const url = request.nextUrl.clone();

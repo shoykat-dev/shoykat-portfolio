@@ -1,7 +1,10 @@
 -- Portfolio Project seed content. Run after 20261207000001_schema.sql.
 -- Mirrors src/lib/seed-data.ts (the local preview fallback). Edit live
--- content afterwards from the /admin dashboard. Safe to re-run: rows are
--- upserted by slug/name where a natural key exists.
+-- content afterwards from the /admin dashboard. Safe to re-run: existing
+-- rows are left untouched (on conflict do nothing / where not exists), so
+-- re-running never overwrites admin edits. Note it will re-insert a seed
+-- row that was deliberately deleted, so do not re-run after deleting seed
+-- content you want to keep deleted.
 
 insert into public.site_profile (name, headline, bio, location, email, github_username, resume_url, photo_url, socials)
 select 'Shoykat Hossain Sabbir', 'WordPress Developer', 'WordPress developer based in Mirpur, Dhaka. I build fast, secure business websites and WooCommerce stores with Elementor, Crocoblock and clean custom code — and I am expanding into modern full-stack development with Next.js, TypeScript and Supabase while completing my BSc in CSE at Uttara University.', 'Mirpur, Dhaka, Bangladesh', 'developer.shoykat@gmail.com', 'shoykat-dev', '/resume.pdf', '/profile.jpg', '{"github":"https://github.com/shoykat-dev"}'::jsonb
@@ -9,11 +12,7 @@ where not exists (select 1 from public.site_profile);
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
 values ('leadgen-pro', 'LeadGen Pro', 'OpenStreetMap-based lead generation tool that finds real businesses without websites, with contact channels and CSV export.', 'LeadGen Pro helps find potential web-design clients from real open map and places data. Users pick a country, region and business category, filter businesses that have no website in their directory record, review the best available contact channel for each lead, and export the list to CSV for outreach.', 'Next.js and TypeScript front end deployed on Vercel, backed by a Turso (libSQL) database holding imported Overture Maps Places records. Search runs against indexed location and category fields; results are paginated server-side so large datasets stay fast. A separate checker process verifies listed business websites and flags broken or outdated ones.', 'The hardest part was scale on a free tier: millions of place records had to be imported within strict write and storage quotas, so imports were batched, indexed carefully and prioritised by country. Data quality was the other challenge — contact details are shown exactly as recorded, with missing values labelled instead of invented.', '/projects/leadgen-pro.svg', 'https://leadgen-pro-sabbir.vercel.app/', 'https://github.com/shoykat-dev/leadgen-pro', true, 'published', 1)
-on conflict (slug) do update set title = excluded.title, summary = excluded.summary,
-  description = excluded.description, architecture_notes = excluded.architecture_notes,
-  challenges = excluded.challenges, cover_image_url = excluded.cover_image_url,
-  live_url = excluded.live_url, github_url = excluded.github_url,
-  featured = excluded.featured, status = excluded.status, sort_order = excluded.sort_order;
+on conflict (slug) do nothing;
 
 insert into public.tags (name, slug) values ('Next.js', 'next-js') on conflict (slug) do nothing;
 insert into public.project_tags (project_id, tag_id)
@@ -37,12 +36,8 @@ where p.slug = 'leadgen-pro' and t.slug = 'csv-export'
 on conflict do nothing;
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
-values ('personal-portfolio-platform', 'Personal Portfolio Platform', 'This website: a database-backed portfolio with a secure admin dashboard, Markdown blog, analytics and GitHub integration.', 'A production-style personal portfolio built as a university project. Projects, blog posts, skills, timeline entries and contact messages all live in a Postgres database and are managed from a protected admin dashboard instead of being hardcoded.', 'Next.js App Router with TypeScript and Tailwind CSS, deployed on Vercel. Supabase provides Postgres, JWT-based authentication and cloud image storage, with Row Level Security so the public can only read published content and submit messages. Blog content is Markdown rendered with syntax-highlighted code blocks; the GitHub section reads live repositories from the GitHub REST API with caching and a graceful fallback.', 'Keeping the admin secure without locking out the owner meant combining middleware route protection, server-side authorization checks on every mutation, and database-level RLS policies. View counting also needed deduplication so refreshes do not inflate analytics.', '/projects/portfolio-platform.svg', null, 'https://github.com/shoykat-dev', true, 'published', 2)
-on conflict (slug) do update set title = excluded.title, summary = excluded.summary,
-  description = excluded.description, architecture_notes = excluded.architecture_notes,
-  challenges = excluded.challenges, cover_image_url = excluded.cover_image_url,
-  live_url = excluded.live_url, github_url = excluded.github_url,
-  featured = excluded.featured, status = excluded.status, sort_order = excluded.sort_order;
+values ('personal-portfolio-platform', 'Personal Portfolio Platform', 'This website: a database-backed portfolio with a secure admin dashboard, Markdown blog, analytics and GitHub integration.', 'A production-style personal portfolio built as a university project. Projects, blog posts, skills, timeline entries and contact messages all live in a Postgres database and are managed from a protected admin dashboard instead of being hardcoded.', 'Next.js App Router with TypeScript and Tailwind CSS, deployed on Vercel. Supabase provides Postgres, JWT-based authentication and cloud image storage, with Row Level Security so the public can only read published content and submit messages. Blog content is Markdown rendered with syntax-highlighted code blocks; the GitHub section reads live repositories from the GitHub REST API with caching and a graceful fallback.', 'Keeping the admin secure without locking out the owner meant combining middleware route protection, server-side authorization checks on every mutation, and database-level RLS policies. View counting also needed deduplication so refreshes do not inflate analytics.', '/projects/portfolio-platform.svg', 'https://shoykat-portfolio.vercel.app/', 'https://github.com/shoykat-dev/shoykat-portfolio', true, 'published', 2)
+on conflict (slug) do nothing;
 
 insert into public.tags (name, slug) values ('Next.js', 'next-js') on conflict (slug) do nothing;
 insert into public.project_tags (project_id, tag_id)
@@ -67,11 +62,7 @@ on conflict do nothing;
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
 values ('existing-portfolio-website', 'Existing Portfolio Website', 'My earlier personal portfolio website, deployed on Vercel, presenting services, skills and contact details.', 'The previous version of my online portfolio, used for job applications and client outreach. It presents my WordPress development services, skills and contact information in a single-page layout.', 'Static front-end site deployed on Vercel with a responsive layout, section-based navigation and direct contact links. This project later became the content base for the database-backed portfolio platform.', 'Presenting WordPress, WooCommerce and optimisation services clearly to non-technical visitors, while keeping the page fast and readable on mobile connections.', '/projects/existing-portfolio.svg', 'https://shoykat-protfolio.vercel.app/', 'https://github.com/shoykat-dev', false, 'published', 3)
-on conflict (slug) do update set title = excluded.title, summary = excluded.summary,
-  description = excluded.description, architecture_notes = excluded.architecture_notes,
-  challenges = excluded.challenges, cover_image_url = excluded.cover_image_url,
-  live_url = excluded.live_url, github_url = excluded.github_url,
-  featured = excluded.featured, status = excluded.status, sort_order = excluded.sort_order;
+on conflict (slug) do nothing;
 
 insert into public.tags (name, slug) values ('HTML5/CSS3', 'html5-css3') on conflict (slug) do nothing;
 insert into public.project_tags (project_id, tag_id)
@@ -91,11 +82,7 @@ on conflict do nothing;
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
 values ('woocommerce-store-build', 'WooCommerce Store Build', 'Editable case-study entry: a complete WooCommerce store setup with product catalogue, checkout and payment-ready configuration.', 'A representative WooCommerce build covering store setup, product and category structure, cart and checkout flow, shipping and tax settings, and a mobile-first storefront designed with Elementor. Replace this entry from the admin dashboard with a specific store when sharing it publicly.', 'WordPress with WooCommerce as the commerce engine, Elementor Pro for storefront templates, and Crocoblock/JetEngine for dynamic product listings and filters. Checkout is kept short, with guest checkout and clear order notifications.', 'Balancing a rich product catalogue with page speed: image sizing, caching and limiting heavy widgets on shop and product pages keep the store responsive on mobile.', '/projects/woocommerce-store.svg', 'https://shoykat-protfolio.vercel.app/', 'https://github.com/shoykat-dev', false, 'published', 4)
-on conflict (slug) do update set title = excluded.title, summary = excluded.summary,
-  description = excluded.description, architecture_notes = excluded.architecture_notes,
-  challenges = excluded.challenges, cover_image_url = excluded.cover_image_url,
-  live_url = excluded.live_url, github_url = excluded.github_url,
-  featured = excluded.featured, status = excluded.status, sort_order = excluded.sort_order;
+on conflict (slug) do nothing;
 
 insert into public.tags (name, slug) values ('WordPress', 'wordpress') on conflict (slug) do nothing;
 insert into public.project_tags (project_id, tag_id)
@@ -115,11 +102,7 @@ on conflict do nothing;
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
 values ('elementor-business-website', 'Elementor Business Website', 'Editable case-study entry: a responsive business website built from a Figma design with Elementor Pro.', 'A representative business-website build: Figma design converted into a pixel-faithful, responsive WordPress site with service pages, lead-capture forms, WhatsApp contact entry points and basic on-page SEO. Replace this entry from the admin dashboard with a specific client site when sharing it publicly.', 'WordPress with Elementor Pro theme builder for header, footer and page templates, reusable section templates for consistency, and custom CSS only where the builder cannot reach. Forms route enquiries to email with spam protection.', 'Keeping the design identical across desktop, tablet and mobile breakpoints without duplicating sections, and keeping the builder output light enough for fast loading.', '/projects/elementor-business.svg', 'https://shoykat-protfolio.vercel.app/', 'https://github.com/shoykat-dev', false, 'published', 5)
-on conflict (slug) do update set title = excluded.title, summary = excluded.summary,
-  description = excluded.description, architecture_notes = excluded.architecture_notes,
-  challenges = excluded.challenges, cover_image_url = excluded.cover_image_url,
-  live_url = excluded.live_url, github_url = excluded.github_url,
-  featured = excluded.featured, status = excluded.status, sort_order = excluded.sort_order;
+on conflict (slug) do nothing;
 
 insert into public.tags (name, slug) values ('WordPress', 'wordpress') on conflict (slug) do nothing;
 insert into public.project_tags (project_id, tag_id)
@@ -139,11 +122,7 @@ on conflict do nothing;
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
 values ('wordpress-speed-seo-optimization', 'WordPress Speed & SEO Optimization', 'Editable case-study entry: performance and technical SEO work for an existing WordPress site.', 'A representative optimisation engagement: auditing slow pages, fixing image and script loading, configuring caching, cleaning up plugins, and correcting technical SEO basics such as titles, meta descriptions, sitemap and internal linking. Replace this entry from the admin dashboard with a specific site when sharing it publicly.', 'Work is done in layers — hosting and PHP settings first, then caching and asset optimisation, then image compression and lazy loading, and finally on-page SEO structure — measuring after each layer so changes stay attributable.', 'Speed fixes can break layouts and checkout flows, so every change is tested on key templates, and aggressive optimisation is avoided where it risks functionality.', '/projects/speed-seo.svg', 'https://shoykat-protfolio.vercel.app/', 'https://github.com/shoykat-dev', false, 'published', 6)
-on conflict (slug) do update set title = excluded.title, summary = excluded.summary,
-  description = excluded.description, architecture_notes = excluded.architecture_notes,
-  challenges = excluded.challenges, cover_image_url = excluded.cover_image_url,
-  live_url = excluded.live_url, github_url = excluded.github_url,
-  featured = excluded.featured, status = excluded.status, sort_order = excluded.sort_order;
+on conflict (slug) do nothing;
 
 insert into public.tags (name, slug) values ('WordPress', 'wordpress') on conflict (slug) do nothing;
 insert into public.project_tags (project_id, tag_id)
@@ -191,9 +170,7 @@ echo wp_get_attachment_image(
 ## Re-measure and stop
 
 After each layer, measure again. Stop when the page is fast enough for real visitors — chasing a perfect score often breaks layouts or checkout flows.', null, 'WordPress', array['wordpress', 'performance', 'seo']::text[], 'published', '2026-11-20T00:00:00.000Z')
-on conflict (slug) do update set title = excluded.title, excerpt = excluded.excerpt,
-  content_md = excluded.content_md, category = excluded.category, tags = excluded.tags,
-  status = excluded.status, published_at = excluded.published_at;
+on conflict (slug) do nothing;
 
 insert into public.blog_posts (slug, title, excerpt, content_md, cover_image_url, category, tags, status, published_at)
 values ('figma-to-elementor-workflow', 'My Figma to Elementor Workflow', 'How I turn a Figma design into a responsive Elementor site without duplicating sections for every breakpoint.', '## Start with global styles
@@ -213,9 +190,7 @@ Each section is built for desktop first, then adjusted at tablet and mobile brea
 ## Final checks
 
 I test the header, forms and checkout or contact flow on a real phone width, check tap targets, and confirm the page has one clear heading structure for SEO.', null, 'Web Design', array['elementor', 'figma', 'wordpress']::text[], 'published', '2026-11-28T00:00:00.000Z')
-on conflict (slug) do update set title = excluded.title, excerpt = excluded.excerpt,
-  content_md = excluded.content_md, category = excluded.category, tags = excluded.tags,
-  status = excluded.status, published_at = excluded.published_at;
+on conflict (slug) do nothing;
 
 insert into public.blog_posts (slug, title, excerpt, content_md, cover_image_url, category, tags, status, published_at)
 values ('nextjs-supabase-portfolio-notes', 'Notes on Building a Portfolio with Next.js and Supabase', 'What I learned building this database-backed portfolio: Row Level Security, server actions and honest fallbacks.', '## Why a database for a portfolio?
@@ -238,9 +213,7 @@ Admin writes additionally check the signed-in user''s email on the server for ev
 ## Honest fallbacks
 
 If the database is not configured yet, the site renders clearly-labelled seed content for preview, while admin and contact actions report that setup is required instead of pretending to save. That honesty matters more than a fake success message.', null, 'Development', array['nextjs', 'supabase', 'typescript']::text[], 'published', '2026-12-05T00:00:00.000Z')
-on conflict (slug) do update set title = excluded.title, excerpt = excluded.excerpt,
-  content_md = excluded.content_md, category = excluded.category, tags = excluded.tags,
-  status = excluded.status, published_at = excluded.published_at;
+on conflict (slug) do nothing;
 
 insert into public.skills (name, category, proficiency, sort_order)
 select 'WordPress', 'CMS', 92, 1

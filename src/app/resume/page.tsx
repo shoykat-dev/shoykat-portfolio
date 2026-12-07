@@ -7,6 +7,8 @@ import { formatMonth } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Resume",
+  alternates: { canonical: "/resume" },
+  openGraph: { type: "profile", url: "/resume", title: "Resume | Shoykat Hossain Sabbir" },
   description: "Resume of Shoykat Hossain Sabbir, WordPress Developer — download the PDF or print this page.",
 };
 
@@ -24,7 +26,7 @@ export default async function ResumePage() {
         <PrintButton />
       </div>
 
-      <article className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
+      <article className="resume-article rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
         <header className="border-b border-[var(--border)] pb-6">
           <h1 className="text-3xl font-extrabold tracking-tight">{profile.name}</h1>
           <p className="mt-1 text-lg font-semibold text-[var(--accent)]">{profile.headline}</p>
@@ -52,7 +54,7 @@ export default async function ResumePage() {
                   </span>
                 </div>
                 {item.location && <p className="text-sm text-[var(--muted-foreground)]">{item.location}</p>}
-                <p className="mt-1 text-sm leading-relaxed text-[var(--muted-foreground)]">{item.details || item.summary}</p>
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{item.details || item.summary}</p>
               </div>
             ))}
           </div>
@@ -72,7 +74,7 @@ export default async function ResumePage() {
                 <p className="text-sm text-[var(--muted-foreground)]">
                   {item.organization}{item.location ? ` · ${item.location}` : ""}
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-[var(--muted-foreground)]">{item.summary}</p>
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{item.summary}</p>
               </div>
             ))}
           </div>

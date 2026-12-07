@@ -1,5 +1,6 @@
 import { seedBlogPosts, seedProfile, seedProjects, seedSkills, seedTimeline } from "./seed-data";
 import { createSupabaseServerClient } from "./supabase/server";
+import { isAllowedImageUrl } from "./utils";
 import type {
   Analytics,
   BlogPost,
@@ -26,7 +27,7 @@ function mapProject(row: any): Project {
     description: row.description ?? "",
     architectureNotes: row.architecture_notes ?? "",
     challenges: row.challenges ?? "",
-    coverImageUrl: row.cover_image_url ?? null,
+    coverImageUrl: isAllowedImageUrl(row.cover_image_url) ? row.cover_image_url : null,
     liveUrl: row.live_url ?? null,
     githubUrl: row.github_url ?? null,
     featured: Boolean(row.featured),
@@ -46,7 +47,7 @@ function mapBlogPost(row: any): BlogPost {
     title: row.title,
     excerpt: row.excerpt ?? "",
     contentMd: row.content_md ?? "",
-    coverImageUrl: row.cover_image_url ?? null,
+    coverImageUrl: isAllowedImageUrl(row.cover_image_url) ? row.cover_image_url : null,
     category: row.category ?? "General",
     tags: row.tags ?? [],
     status: row.status,
@@ -85,11 +86,63 @@ function mapTimeline(row: any): TimelineItem {
 
 const PROJECT_SELECT = "*, project_tags(tags(id, name, slug))";
 
+type QueryError = { message?: string; code?: string } | null;
+
+/**
+ * Seed content is a preview fallback ONLY when Supabase is unconfigured.
+ * Once configured, a query error (or a missing profile row) is an explicit
+ * failure: silently substituting seed data would resurrect draft/deleted
+ * content and hide real outages.
+ */
+function throwOnError(context: string, error: QueryError): void {
+  if (!error) return;
+  console.error(`[data] ${context} failed:`, error);
+  throw new Error(`Database query failed (${context}). Please try again later.`);
+}
+
+function requireRows<T>(context: string, data: T[] | null, error: QueryError): T[] {
+  throwOnError(context, error);
+  if (!data) {
+    console.error(`[data] ${context} returned no result set`);
+    throw new Error(`Database query failed (${context}). Please try again later.`);
+  }
+  return data;
+}
+
+/**
+ * Admin reads never substitute seed/empty data at runtime. The fallback is
+ * returned only while Next.js prerenders admin pages during `next build`
+ * without Supabase env vars (the admin layout redirects to the setup state
+ * at runtime); any real request without configuration throws explicitly.
+ */
+function adminUnavailable<T>(fallback: T): T {
+  if (process.env.NEXT_PHASE === "phase-production-build") return fallback;
+  console.error("[data] admin read attempted without Supabase configuration");
+  throw new Error(
+    "Database setup is not complete yet. Add the Supabase environment variables (see README).",
+  );
+}
+
+function sortTimelineChronologically(items: TimelineItem[]): TimelineItem[] {
+  return [...items].sort((a, b) => {
+    const byStart = b.startDate.localeCompare(a.startDate);
+    if (byStart !== 0) return byStart;
+    const aEnd = a.isCurrent || !a.endDate ? "9999-12-31" : a.endDate;
+    const bEnd = b.isCurrent || !b.endDate ? "9999-12-31" : b.endDate;
+    const byEnd = bEnd.localeCompare(aEnd);
+    return byEnd !== 0 ? byEnd : a.sortOrder - b.sortOrder;
+  });
+}
+
 export async function getProfile(): Promise<Profile> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return seedProfile;
   const { data, error } = await supabase.from("site_profile").select("*").limit(1).maybeSingle();
-  if (error || !data) return seedProfile;
+  throwOnError("getProfile", error);
+  if (!data) {
+    console.error("[data] getProfile: Supabase is configured but site_profile is empty");
+    throw new Error("Site profile is missing from the database. Run the seed migration.");
+  }
   return {
     id: data.id,
     name: data.name,
@@ -99,7 +152,7 @@ export async function getProfile(): Promise<Profile> {
     email: data.email,
     githubUsername: data.github_username,
     resumeUrl: data.resume_url ?? "/resume.pdf",
-    photoUrl: data.photo_url ?? "/profile.jpg",
+    photoUrl: isAllowedImageUrl(data.photo_url) ? data.photo_url : "/profile.jpg",
     socials: data.socials ?? { github: `https://github.com/${data.github_username}` },
   };
 }
@@ -120,7 +173,7 @@ export async function getProjects(options?: {
       .eq("status", "published")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
-    projects = error || !data ? seedProjects.filter((p) => p.status === "published") : data.map(mapProject);
+    projects = requireRows("getProjects", data, error).map(mapProject);
   }
   if (options?.featuredOnly) projects = projects.filter((p) => p.featured);
   const q = options?.query?.trim().toLowerCase();
@@ -160,7 +213,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
-  if (error) return seedProjects.find((p) => p.slug === slug && p.status === "published") ?? null;
+  throwOnError("getProjectBySlug", error);
   return data ? mapProject(data) : null;
 }
 
@@ -175,7 +228,7 @@ export async function getBlogPosts(category?: string): Promise<BlogPost[]> {
       .select("*")
       .eq("status", "published")
       .order("published_at", { ascending: false });
-    posts = error || !data ? seedBlogPosts.filter((p) => p.status === "published") : data.map(mapBlogPost);
+    posts = requireRows("getBlogPosts", data, error).map(mapBlogPost);
   }
   if (category) posts = posts.filter((p) => p.category === category);
   return posts;
@@ -197,7 +250,7 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
-  if (error) return seedBlogPosts.find((p) => p.slug === slug && p.status === "published") ?? null;
+  throwOnError("getBlogPostBySlug", error);
   return data ? mapBlogPost(data) : null;
 }
 
@@ -205,83 +258,95 @@ export async function getSkills(): Promise<Skill[]> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [...seedSkills].sort((a, b) => a.sortOrder - b.sortOrder);
   const { data, error } = await supabase.from("skills").select("*").order("sort_order");
-  if (error || !data) return [...seedSkills].sort((a, b) => a.sortOrder - b.sortOrder);
-  return data.map(mapSkill);
+  return requireRows("getSkills", data, error).map(mapSkill);
 }
 
 export async function getTimeline(): Promise<TimelineItem[]> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return [...seedTimeline].sort((a, b) => a.sortOrder - b.sortOrder);
+  if (!supabase) return sortTimelineChronologically(seedTimeline);
   const { data, error } = await supabase
     .from("timeline_items")
     .select("*")
-    .order("sort_order", { ascending: true })
-    .order("start_date", { ascending: false });
-  if (error || !data) return [...seedTimeline].sort((a, b) => a.sortOrder - b.sortOrder);
-  return data.map(mapTimeline);
+    .order("start_date", { ascending: false })
+    .order("sort_order", { ascending: true });
+  return sortTimelineChronologically(requireRows("getTimeline", data, error).map(mapTimeline));
 }
 
 /* ---------------- Admin reads (RLS + middleware restrict these) ---------------- */
 
 export async function getAdminProjects(): Promise<Project[]> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return [];
-  const { data } = await supabase
+  if (!supabase) return adminUnavailable([]);
+  const { data, error } = await supabase
     .from("projects")
     .select(PROJECT_SELECT)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
-  return (data ?? []).map(mapProject);
+  return requireRows("getAdminProjects", data, error).map(mapProject);
 }
 
 export async function getAdminProjectById(id: string): Promise<Project | null> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
-  const { data } = await supabase.from("projects").select(PROJECT_SELECT).eq("id", id).maybeSingle();
+  if (!supabase) return adminUnavailable(null);
+  const { data, error } = await supabase.from("projects").select(PROJECT_SELECT).eq("id", id).maybeSingle();
+  throwOnError("getAdminProjectById", error);
   return data ? mapProject(data) : null;
 }
 
 export async function getAdminBlogPosts(): Promise<BlogPost[]> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return [];
-  const { data } = await supabase.from("blog_posts").select("*").order("created_at", { ascending: false });
-  return (data ?? []).map(mapBlogPost);
+  if (!supabase) return adminUnavailable([]);
+  const { data, error } = await supabase.from("blog_posts").select("*").order("created_at", { ascending: false });
+  return requireRows("getAdminBlogPosts", data, error).map(mapBlogPost);
 }
 
 export async function getAdminBlogPostById(id: string): Promise<BlogPost | null> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
-  const { data } = await supabase.from("blog_posts").select("*").eq("id", id).maybeSingle();
+  if (!supabase) return adminUnavailable(null);
+  const { data, error } = await supabase.from("blog_posts").select("*").eq("id", id).maybeSingle();
+  throwOnError("getAdminBlogPostById", error);
   return data ? mapBlogPost(data) : null;
 }
 
 export async function getAdminSkills(): Promise<Skill[]> {
-  return getSkills();
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return adminUnavailable([]);
+  const { data, error } = await supabase.from("skills").select("*").order("sort_order");
+  return requireRows("getAdminSkills", data, error).map(mapSkill);
 }
 
 export async function getAdminSkillById(id: string): Promise<Skill | null> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
-  const { data } = await supabase.from("skills").select("*").eq("id", id).maybeSingle();
+  if (!supabase) return adminUnavailable(null);
+  const { data, error } = await supabase.from("skills").select("*").eq("id", id).maybeSingle();
+  throwOnError("getAdminSkillById", error);
   return data ? mapSkill(data) : null;
 }
 
 export async function getAdminTimeline(): Promise<TimelineItem[]> {
-  return getTimeline();
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return adminUnavailable([]);
+  const { data, error } = await supabase
+    .from("timeline_items")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("start_date", { ascending: false });
+  return requireRows("getAdminTimeline", data, error).map(mapTimeline);
 }
 
 export async function getAdminTimelineById(id: string): Promise<TimelineItem | null> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return null;
-  const { data } = await supabase.from("timeline_items").select("*").eq("id", id).maybeSingle();
+  if (!supabase) return adminUnavailable(null);
+  const { data, error } = await supabase.from("timeline_items").select("*").eq("id", id).maybeSingle();
+  throwOnError("getAdminTimelineById", error);
   return data ? mapTimeline(data) : null;
 }
 
 export async function getMessages(): Promise<Message[]> {
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return [];
-  const { data } = await supabase.from("messages").select("*").order("created_at", { ascending: false });
-  return (data ?? []).map((row: any) => ({
+  if (!supabase) return adminUnavailable([]);
+  const { data, error } = await supabase.from("messages").select("*").order("created_at", { ascending: false });
+  return requireRows("getMessages", data, error).map((row: any) => ({
     id: row.id,
     name: row.name,
     email: row.email,
@@ -295,7 +360,13 @@ export async function getMessages(): Promise<Message[]> {
 export async function getAnalytics(): Promise<Analytics> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
-    return { totalPageViews: 0, unreadMessages: 0, totalProjects: 0, totalBlogPosts: 0, mostViewedProject: null };
+    return adminUnavailable({
+      totalPageViews: 0,
+      unreadMessages: 0,
+      totalProjects: 0,
+      totalBlogPosts: 0,
+      mostViewedProject: null,
+    });
   }
   const [views, unread, projects, posts, mostViewed] = await Promise.all([
     supabase.from("page_views").select("id", { count: "exact", head: true }),
@@ -305,10 +376,16 @@ export async function getAnalytics(): Promise<Analytics> {
     supabase
       .from("projects")
       .select("title, slug, view_count")
+      .eq("status", "published")
       .order("view_count", { ascending: false })
       .limit(1)
       .maybeSingle(),
   ]);
+  throwOnError("getAnalytics.pageViews", views.error);
+  throwOnError("getAnalytics.unreadMessages", unread.error);
+  throwOnError("getAnalytics.projects", projects.error);
+  throwOnError("getAnalytics.blogPosts", posts.error);
+  throwOnError("getAnalytics.mostViewedProject", mostViewed.error);
   return {
     totalPageViews: views.count ?? 0,
     unreadMessages: unread.count ?? 0,

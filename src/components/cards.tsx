@@ -2,18 +2,19 @@ import { ArrowUpRight, CalendarDays, Clock3, Eye } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge, Card } from "./ui/card";
-import { formatDate, readingTime } from "@/lib/utils";
+import { formatDate, isAllowedImageUrl, isSvgImageUrl, readingTime } from "@/lib/utils";
 import type { BlogPost, Project } from "@/lib/types";
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
-      {project.coverImageUrl ? (
+      {isAllowedImageUrl(project.coverImageUrl) ? (
         <Image
           src={project.coverImageUrl}
           alt={`${project.title} cover image`}
           width={800}
           height={450}
+          unoptimized={isSvgImageUrl(project.coverImageUrl)}
           className="aspect-[16/9] w-full object-cover"
         />
       ) : (
@@ -46,7 +47,18 @@ export function ProjectCard({ project }: { project: Project }) {
 
 export function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <Card className="flex h-full flex-col p-5 transition-shadow hover:shadow-md">
+    <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
+      {isAllowedImageUrl(post.coverImageUrl) && (
+        <Image
+          src={post.coverImageUrl}
+          alt={`${post.title} cover image`}
+          width={800}
+          height={450}
+          unoptimized={isSvgImageUrl(post.coverImageUrl)}
+          className="aspect-[16/9] w-full object-cover"
+        />
+      )}
+      <div className="flex flex-1 flex-col p-5">
       <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
         <Badge>{post.category}</Badge>
         <span className="inline-flex items-center gap-1">
@@ -69,6 +81,7 @@ export function BlogCard({ post }: { post: BlogPost }) {
         {post.tags.map((tag) => (
           <span key={tag} className="rounded-full bg-[var(--muted)] px-2.5 py-0.5 text-xs">#{tag}</span>
         ))}
+      </div>
       </div>
     </Card>
   );

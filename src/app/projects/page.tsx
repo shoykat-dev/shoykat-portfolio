@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Projects",
+  alternates: { canonical: "/projects" },
+  openGraph: { type: "website", url: "/projects", title: "Projects | Shoykat Hossain Sabbir" },
   description: "Projects by Shoykat Hossain Sabbir — search and filter by technology tags.",
 };
 
@@ -32,11 +34,13 @@ export default async function ProjectsPage({
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <SectionHeading
+        id="projects-heading"
+        level={1}
         title="Projects"
         description="Loaded from the database. Search by title, summary or tag, and combine multiple tags to narrow the list."
       />
 
-      <form method="get" className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <form key={`${query}|${selectedTags.join(",")}`} method="get" className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <Label htmlFor="project-search">Search projects</Label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input

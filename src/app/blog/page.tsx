@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Blog",
+  alternates: { canonical: "/blog" },
+  openGraph: { type: "website", url: "/blog", title: "Blog | Shoykat Hossain Sabbir" },
   description: "Technical articles on WordPress, Elementor workflow, speed optimisation and modern web development.",
 };
 
@@ -20,7 +22,7 @@ export default async function BlogPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-      <SectionHeading title="Blog" description="Technical notes written in Markdown and managed from the admin dashboard." />
+      <SectionHeading id="blog-heading" level={1} title="Blog" description="Technical notes written in Markdown and managed from the admin dashboard." />
 
       <nav aria-label="Blog categories" className="mb-8 flex flex-wrap gap-2">
         <Link
