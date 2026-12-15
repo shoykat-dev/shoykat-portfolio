@@ -10,18 +10,26 @@ hardcoded in production.
 ## Features
 
 ### Public site
-- Sticky responsive navigation with an accessible mobile drawer
-  (keyboard support, Escape to close, `aria-expanded`, visible focus states)
-- Hero with dynamic typing effect and interactive focus-area tabs
-- Downloadable PDF resume plus a printable `/resume` page
+- Sticky responsive navigation with home-section scrollspy, Blog CTA and an
+  accessible mobile drawer (keyboard support, Escape to close,
+  `aria-expanded`, visible focus states)
+- Editorial indigo/amber redesign with serif display headings, availability
+  badge, gradient name, dynamic typing roles and floating skill tiles that
+  scroll to and highlight the matching skill
+- Downloadable PDF resume, accessible in-page resume preview modal and a
+  printable `/resume` page
+- Dynamic portfolio stats, About/education/focus section, tabbed
+  experience/education master-detail view and services cards
 - Experience & education timeline from the database, expandable entries
 - Project showcase from the database with search and multi-tag filtering
   (reflected in the URL), dedicated detail pages with architecture notes,
   challenges, live demo and GitHub links
 - Markdown blog with syntax-highlighted code blocks, reading time,
-  category/tags, category filtering and view counter
-- Public skills section with proficiency levels
-- Contact form that saves messages to the database inbox
+  category/tags, category filtering, view counter, database-backed likes
+  and moderated comments
+- Public skills grouped by category with chips and proficiency levels
+- Split contact section with copy-email, phone, GitHub and CV download plus
+  a form that saves messages to the database inbox
 - GitHub repositories section via the GitHub REST API (graceful fallback;
   contribution graph appears when a server-side token is configured)
 - Dark/light theme toggle; first visit follows the OS preference and the
@@ -37,13 +45,18 @@ hardcoded in production.
   blog), skills/proficiency and timeline items
 - Draft/published status — drafts never appear publicly
 - Message inbox: view, mark as read, delete
-- Analytics: total page views, most-viewed project, unread messages count
+- Blog comment moderation: approve, hide or delete
+- Analytics: total page views, most-viewed project, unread messages,
+  blog likes and approved comments
 - Delete confirmations on every destructive action
 
 ### Analytics & privacy
 Page views and project/blog views are deduplicated per visitor per day using
 a salted SHA-256 visitor hash (raw IP addresses are never stored), and
-counters increment atomically through Postgres RPC functions. Set
+counters increment atomically through Postgres RPC functions. Blog likes use
+the same privacy-safe hash with a unique constraint; comments use length
+checks, a honeypot, burst limiting, duplicate detection and admin moderation.
+Public engagement reads go through views that omit visitor/body hashes. Set
 `ANALYTICS_SALT` to a long random server-only value in production; without
 it a random per-process salt is used instead of any known constant, so
 deduplication only holds within a single server process.
@@ -110,13 +123,19 @@ Never commit real values. `.env.local` is git-ignored; only `.env.example`
    into the schema migration: draft-tag RLS, constrained public inserts,
    published-only view counters, least-privilege grants and storage
    bucket limits. The app code also works before it is applied.
-5. In **Authentication → Users**, create the admin user with the
+5. Run `supabase/migrations/20261215000004_redesign_engagement.sql`
+   (idempotent). It adds profile phone/availability, corrects the portfolio
+   project links, adds blog likes/comments with RLS and safe public views,
+   and fills seeded blog covers when empty. Before it is applied, the app
+   falls back for phone/availability and reports engagement setup-required
+   instead of crashing.
+6. In **Authentication → Users**, create the admin user with the
    `ADMIN_EMAIL` address and a strong password. Then in
    **Authentication → Providers → Email**, disable public sign-ups so only
    the owner account exists.
-6. In **Project Settings → API**, copy the project URL and anon key into
+7. In **Project Settings → API**, copy the project URL and anon key into
    `.env.local` (and later into Vercel).
-7. Confirm the `portfolio-images` storage bucket exists (the schema
+8. Confirm the `portfolio-images` storage bucket exists (the schema
    migration creates it) — public read, admin-only write, 5 MB raster
    images only (JPG/PNG/WebP/GIF; SVG upload is not allowed).
 
@@ -153,7 +172,7 @@ docs/
   requirement-checklist.md   Acceptance contract (live-verification based)
   build-status.md            Implemented in code vs pending live setup
 public/
-  resume.pdf, profile.jpg, projects/*.svg
+  resume.pdf, profile.jpg, projects/*.svg, blog/*.svg
 ```
 
 ## Requirement traceability

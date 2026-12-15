@@ -123,3 +123,10 @@ Rule: An item is done only after it is tested on the live deployed site. Code ex
 - [ ] Confirm dark/light mode and OS-preference detection.
 - [ ] Confirm mobile drawer and responsive layout with no horizontal overflow.
 - [ ] Record the final live URL, repository URL, and verification date here before calling the project complete.
+
+
+## Redesign engagement note (not ticked without live verification)
+
+- [ ] Blog likes toggle once per privacy-safe visitor and display the correct count live.
+- [ ] Blog comments validate, save, display and can be hidden/approved/deleted by admin live.
+- [ ] Resume modal, scrollspy, skill highlighting, project filter pills and copy-email work live at desktop and mobile widths.

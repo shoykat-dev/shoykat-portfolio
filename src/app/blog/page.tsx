@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BlogCard } from "@/components/cards";
 import { SectionHeading } from "@/components/sections";
-import { getBlogCategories, getBlogPosts } from "@/lib/data";
+import { getBlogCategories, getBlogEngagementMap, getBlogPosts, getProfile } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -18,11 +18,12 @@ export default async function BlogPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
-  const [posts, categories] = await Promise.all([getBlogPosts(category), getBlogCategories()]);
+  const [posts, categories, profile] = await Promise.all([getBlogPosts(category), getBlogCategories(), getProfile()]);
+  const engagement = await getBlogEngagementMap(posts);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-      <SectionHeading id="blog-heading" level={1} title="Blog" description="Technical notes written in Markdown and managed from the admin dashboard." />
+    <div className="section-shell py-14 sm:py-20">
+      <SectionHeading id="blog-heading" level={1} eyebrow="Notes & lessons" title="Blog" description="Technical notes written in Markdown and managed from the admin dashboard." />
 
       <nav aria-label="Blog categories" className="mb-8 flex flex-wrap gap-2">
         <Link
@@ -62,7 +63,7 @@ export default async function BlogPage({
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
-            <BlogCard key={post.id} post={post} />
+            <BlogCard key={post.id} post={post} engagement={engagement.get(post.id)} authorName={profile.name} />
           ))}
         </div>
       )}

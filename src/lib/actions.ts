@@ -567,3 +567,34 @@ export async function deleteMessageAction(formData: FormData) {
   revalidatePath("/admin", "layout");
   redirect("/admin/messages?success=Message%20deleted");
 }
+
+/* ------------------------- Blog comment moderation ------------------------ */
+
+export async function setBlogCommentStatusAction(formData: FormData) {
+  const { supabase, error } = await requireAdmin();
+  if (!supabase || error) redirect(`/admin/comments?error=${encodeURIComponent(error ?? SETUP_MESSAGE)}`);
+  const status = formData.get("status") === "hidden" ? "hidden" : "approved";
+  const { data, error: updateError } = await supabase
+    .from("blog_comments")
+    .update({ status })
+    .eq("id", String(formData.get("id") ?? ""))
+    .select("id");
+  const rowError = exactlyOneRow(data, updateError, "Comment");
+  if (rowError) redirect(`/admin/comments?error=${encodeURIComponent(rowError)}`);
+  revalidatePublic();
+  redirect(`/admin/comments?success=${encodeURIComponent(status === "hidden" ? "Comment hidden" : "Comment approved")}`);
+}
+
+export async function deleteBlogCommentAction(formData: FormData) {
+  const { supabase, error } = await requireAdmin();
+  if (!supabase || error) redirect(`/admin/comments?error=${encodeURIComponent(error ?? SETUP_MESSAGE)}`);
+  const { data, error: deleteError } = await supabase
+    .from("blog_comments")
+    .delete()
+    .eq("id", String(formData.get("id") ?? ""))
+    .select("id");
+  const rowError = exactlyOneRow(data, deleteError, "Comment");
+  if (rowError) redirect(`/admin/comments?error=${encodeURIComponent(rowError)}`);
+  revalidatePublic();
+  redirect("/admin/comments?success=Comment%20deleted");
+}

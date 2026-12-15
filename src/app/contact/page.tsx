@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ContactForm } from "@/components/contact-form";
+import { ContactPanel } from "@/components/contact-panel";
 import { SectionHeading } from "@/components/sections";
 import { getProfile } from "@/lib/data";
 
@@ -13,14 +13,14 @@ export const metadata: Metadata = {
 export default async function ContactPage() {
   const profile = await getProfile();
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6" aria-labelledby="contact-heading">
+    <section className="section-shell py-14 sm:py-20" aria-labelledby="contact-heading">
       <SectionHeading
         id="contact-heading"
         level={1}
-        title="Contact"
-        description={`Send a message below, or email me directly at ${profile.email}. Messages are saved to the site inbox.`}
+        eyebrow="Contact" title="Let’s talk about your project"
+        description="Use the form, copy my email, or call directly. Messages are saved to the admin inbox."
       />
-      <ContactForm />
+      <ContactPanel profile={profile} />
     </section>
   );
 }

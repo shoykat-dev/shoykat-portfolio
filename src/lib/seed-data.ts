@@ -12,6 +12,8 @@ export const seedProfile: Profile = {
   bio: "WordPress developer based in Mirpur, Dhaka. I build fast, secure business websites and WooCommerce stores with Elementor, Crocoblock and clean custom code — and I am expanding into modern full-stack development with Next.js, TypeScript and Supabase while completing my BSc in CSE at Uttara University.",
   location: "Mirpur, Dhaka, Bangladesh",
   email: "developer.shoykat@gmail.com",
+  phone: "+880 1727-340043",
+  availability: "Available for WordPress and WooCommerce projects",
   githubUsername: "shoykat-dev",
   resumeUrl: "/resume.pdf",
   photoUrl: "/profile.jpg",
@@ -160,7 +162,7 @@ echo wp_get_attachment_image(
 ## Re-measure and stop
 
 After each layer, measure again. Stop when the page is fast enough for real visitors — chasing a perfect score often breaks layouts or checkout flows.`,
-    coverImageUrl: null,
+    coverImageUrl: "/blog/wordpress-speed.svg",
     category: "WordPress",
     tags: ["wordpress", "performance", "seo"],
     status: "published",
@@ -189,7 +191,7 @@ Each section is built for desktop first, then adjusted at tablet and mobile brea
 ## Final checks
 
 I test the header, forms and checkout or contact flow on a real phone width, check tap targets, and confirm the page has one clear heading structure for SEO.`,
-    coverImageUrl: null,
+    coverImageUrl: "/blog/figma-elementor.svg",
     category: "Web Design",
     tags: ["elementor", "figma", "wordpress"],
     status: "published",
@@ -221,7 +223,7 @@ Admin writes additionally check the signed-in user's email on the server for eve
 ## Honest fallbacks
 
 If the database is not configured yet, the site renders clearly-labelled seed content for preview, while admin and contact actions report that setup is required instead of pretending to save. That honesty matters more than a fake success message.`,
-    coverImageUrl: null,
+    coverImageUrl: "/blog/nextjs-supabase.svg",
     category: "Development",
     tags: ["nextjs", "supabase", "typescript"],
     status: "published",

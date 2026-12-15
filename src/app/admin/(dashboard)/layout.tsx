@@ -1,4 +1,4 @@
-import { BarChart3, BriefcaseBusiness, FileText, History, LayoutDashboard, LogOut, Mail, Sparkles } from "lucide-react";
+import { BarChart3, BriefcaseBusiness, FileText, History, LayoutDashboard, LogOut, Mail, MessageCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -13,6 +13,7 @@ const ADMIN_LINKS = [
   { href: "/admin/skills", label: "Skills", icon: Sparkles },
   { href: "/admin/timeline", label: "Timeline", icon: History },
   { href: "/admin/messages", label: "Messages", icon: Mail },
+  { href: "/admin/comments", label: "Comments", icon: MessageCircle },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -26,9 +27,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[220px_1fr]">
+    <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[220px_1fr]">
       <aside>
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <div className="editorial-card rounded-[1.5rem] border-[var(--border)] bg-[var(--surface)] p-4">
           <p className="flex items-center gap-2 font-bold">
             <BarChart3 className="h-5 w-5" aria-hidden /> Admin
           </p>

@@ -49,9 +49,10 @@ export function ContactForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-2 sm:p-6"
+      className="editorial-card grid gap-5 rounded-[1.6rem] p-5 sm:grid-cols-2 sm:p-7"
       noValidate
     >
+      <div className="sm:col-span-2"><h3 className="font-display text-2xl font-bold">Send a message</h3><p className="mt-1 text-sm text-[var(--muted-foreground)]">Messages are saved securely to the site inbox.</p></div>
       <div>
         <Label htmlFor="contact-name">Your name</Label>
         <Input id="contact-name" autoComplete="name" placeholder="Your name" {...register("name")} />

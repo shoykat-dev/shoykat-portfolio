@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Download, Github, Mail, MapPin } from "lucide-react";
+import { Download, Github, Mail, MapPin, Phone } from "lucide-react";
 import { PrintButton } from "@/components/print-button";
 import { ButtonLink } from "@/components/ui/button";
 import { getProfile, getSkills, getTimeline } from "@/lib/data";
@@ -18,7 +18,7 @@ export default async function ResumePage() {
   const education = timeline.filter((item) => item.type === "education");
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
       <div className="no-print mb-8 flex flex-wrap gap-3">
         <ButtonLink href={profile.resumeUrl} download>
           <Download className="h-4 w-4" aria-hidden /> Download PDF resume
@@ -26,15 +26,16 @@ export default async function ResumePage() {
         <PrintButton />
       </div>
 
-      <article className="resume-article rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
+      <article className="resume-article editorial-card rounded-[1.6rem] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
         <header className="border-b border-[var(--border)] pb-6">
-          <h1 className="text-3xl font-extrabold tracking-tight">{profile.name}</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight">{profile.name}</h1>
           <p className="mt-1 text-lg font-semibold text-[var(--accent)]">{profile.headline}</p>
           <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--muted-foreground)]">
             <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden />{profile.location}</span>
             <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1.5 hover:text-[var(--accent)]">
               <Mail className="h-4 w-4" aria-hidden />{profile.email}
             </a>
+            <a href={`tel:${profile.phone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-[var(--accent)]"><Phone className="h-4 w-4" aria-hidden />{profile.phone}</a>
             <a href={profile.socials.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-[var(--accent)]">
               <Github className="h-4 w-4" aria-hidden />github.com/{profile.githubUsername}
             </a>

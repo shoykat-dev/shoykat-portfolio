@@ -6,8 +6,8 @@
 -- row that was deliberately deleted, so do not re-run after deleting seed
 -- content you want to keep deleted.
 
-insert into public.site_profile (name, headline, bio, location, email, github_username, resume_url, photo_url, socials)
-select 'Shoykat Hossain Sabbir', 'WordPress Developer', 'WordPress developer based in Mirpur, Dhaka. I build fast, secure business websites and WooCommerce stores with Elementor, Crocoblock and clean custom code — and I am expanding into modern full-stack development with Next.js, TypeScript and Supabase while completing my BSc in CSE at Uttara University.', 'Mirpur, Dhaka, Bangladesh', 'developer.shoykat@gmail.com', 'shoykat-dev', '/resume.pdf', '/profile.jpg', '{"github":"https://github.com/shoykat-dev"}'::jsonb
+insert into public.site_profile (name, headline, bio, location, email, phone, availability, github_username, resume_url, photo_url, socials)
+select 'Shoykat Hossain Sabbir', 'WordPress Developer', 'WordPress developer based in Mirpur, Dhaka. I build fast, secure business websites and WooCommerce stores with Elementor, Crocoblock and clean custom code — and I am expanding into modern full-stack development with Next.js, TypeScript and Supabase while completing my BSc in CSE at Uttara University.', 'Mirpur, Dhaka, Bangladesh', 'developer.shoykat@gmail.com', '+880 1727-340043', 'Available for WordPress and WooCommerce projects', 'shoykat-dev', '/resume.pdf', '/profile.jpg', '{"github":"https://github.com/shoykat-dev"}'::jsonb
 where not exists (select 1 from public.site_profile);
 
 insert into public.projects (slug, title, summary, description, architecture_notes, challenges, cover_image_url, live_url, github_url, featured, status, sort_order)
@@ -169,7 +169,7 @@ echo wp_get_attachment_image(
 
 ## Re-measure and stop
 
-After each layer, measure again. Stop when the page is fast enough for real visitors — chasing a perfect score often breaks layouts or checkout flows.', null, 'WordPress', array['wordpress', 'performance', 'seo']::text[], 'published', '2026-11-20T00:00:00.000Z')
+After each layer, measure again. Stop when the page is fast enough for real visitors — chasing a perfect score often breaks layouts or checkout flows.', '/blog/wordpress-speed.svg', 'WordPress', array['wordpress', 'performance', 'seo']::text[], 'published', '2026-11-20T00:00:00.000Z')
 on conflict (slug) do nothing;
 
 insert into public.blog_posts (slug, title, excerpt, content_md, cover_image_url, category, tags, status, published_at)
@@ -189,7 +189,7 @@ Each section is built for desktop first, then adjusted at tablet and mobile brea
 
 ## Final checks
 
-I test the header, forms and checkout or contact flow on a real phone width, check tap targets, and confirm the page has one clear heading structure for SEO.', null, 'Web Design', array['elementor', 'figma', 'wordpress']::text[], 'published', '2026-11-28T00:00:00.000Z')
+I test the header, forms and checkout or contact flow on a real phone width, check tap targets, and confirm the page has one clear heading structure for SEO.', '/blog/figma-elementor.svg', 'Web Design', array['elementor', 'figma', 'wordpress']::text[], 'published', '2026-11-28T00:00:00.000Z')
 on conflict (slug) do nothing;
 
 insert into public.blog_posts (slug, title, excerpt, content_md, cover_image_url, category, tags, status, published_at)
@@ -212,7 +212,7 @@ Admin writes additionally check the signed-in user''s email on the server for ev
 
 ## Honest fallbacks
 
-If the database is not configured yet, the site renders clearly-labelled seed content for preview, while admin and contact actions report that setup is required instead of pretending to save. That honesty matters more than a fake success message.', null, 'Development', array['nextjs', 'supabase', 'typescript']::text[], 'published', '2026-12-05T00:00:00.000Z')
+If the database is not configured yet, the site renders clearly-labelled seed content for preview, while admin and contact actions report that setup is required instead of pretending to save. That honesty matters more than a fake success message.', '/blog/nextjs-supabase.svg', 'Development', array['nextjs', 'supabase', 'typescript']::text[], 'published', '2026-12-05T00:00:00.000Z')
 on conflict (slug) do nothing;
 
 insert into public.skills (name, category, proficiency, sort_order)

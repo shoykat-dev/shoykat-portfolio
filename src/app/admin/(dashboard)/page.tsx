@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Eye, FileText, FolderKanban, MailWarning, Trophy } from "lucide-react";
+import { Eye, FileText, FolderKanban, Heart, MailWarning, MessageCircle, Trophy } from "lucide-react";
 import Link from "next/link";
 import { AdminPageTitle } from "@/components/admin/shared";
 import { Card } from "@/components/ui/card";
@@ -14,12 +14,14 @@ export default async function AdminDashboardPage() {
     { label: "Unread messages", value: analytics.unreadMessages, icon: MailWarning, href: "/admin/messages" },
     { label: "Projects", value: analytics.totalProjects, icon: FolderKanban, href: "/admin/projects" },
     { label: "Blog posts", value: analytics.totalBlogPosts, icon: FileText, href: "/admin/blog" },
+    { label: "Blog likes", value: analytics.totalBlogLikes, icon: Heart, href: "/admin/blog" },
+    { label: "Approved comments", value: analytics.totalBlogComments, icon: MessageCircle, href: "/admin/comments" },
   ];
 
   return (
     <>
       <AdminPageTitle title="Dashboard" />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((stat) => {
           const content = (
             <Card className="h-full p-5">
@@ -36,6 +38,7 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
+      {analytics.engagementSetupRequired && <Card className="mt-6 p-6 text-sm leading-relaxed text-[var(--muted-foreground)]">Blog likes/comments analytics will activate after <code>20261215000004_redesign_engagement.sql</code> is applied to Supabase.</Card>}
       <Card className="mt-6 p-6">
         <h2 className="flex items-center gap-2 font-bold">
           <Trophy className="h-5 w-5 text-[var(--accent)]" aria-hidden /> Most-viewed project

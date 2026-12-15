@@ -41,13 +41,13 @@ export default async function ProjectDetailPage({
   if (!project) notFound();
 
   return (
-    <article className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
+    <article className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
       <ViewTracker entityType="project" entitySlug={project.slug} />
       <Link href="/projects" className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> All projects
       </Link>
 
-      <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{project.title}</h1>
+      <h1 className="font-display mt-5 text-4xl font-bold tracking-tight sm:text-5xl">{project.title}</h1>
       <p className="mt-3 text-lg text-[var(--muted-foreground)]">{project.summary}</p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
@@ -66,7 +66,7 @@ export default async function ProjectDetailPage({
           width={1200}
           height={675}
           unoptimized={isSvgImageUrl(project.coverImageUrl)}
-          className="mt-8 aspect-[16/9] w-full rounded-2xl border border-[var(--border)] object-cover"
+          className="mt-8 aspect-[16/9] w-full rounded-[1.6rem] border border-[var(--border)] object-cover shadow-[var(--shadow)]"
         />
       )}
 
@@ -84,17 +84,17 @@ export default async function ProjectDetailPage({
       </div>
 
       <section className="mt-10">
-        <h2 className="text-xl font-bold">Overview</h2>
+        <h2 className="font-display text-3xl font-bold">Overview</h2>
         <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{project.description}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-bold">Architecture notes</h2>
+        <h2 className="font-display text-3xl font-bold">Architecture notes</h2>
         <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{project.architectureNotes}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-bold">Challenges faced</h2>
+        <h2 className="font-display text-3xl font-bold">Challenges faced</h2>
         <p className="mt-3 whitespace-pre-line leading-relaxed text-[var(--muted-foreground)] [overflow-wrap:anywhere]">{project.challenges}</p>
       </section>
     </article>

@@ -3,6 +3,8 @@ import { createSupabaseServerClient } from "./supabase/server";
 import { isAllowedImageUrl } from "./utils";
 import type {
   Analytics,
+  BlogComment,
+  BlogEngagement,
   BlogPost,
   Message,
   Profile,
@@ -150,6 +152,8 @@ export async function getProfile(): Promise<Profile> {
     bio: data.bio,
     location: data.location,
     email: data.email,
+    phone: data.phone || seedProfile.phone,
+    availability: data.availability || seedProfile.availability,
     githubUsername: data.github_username,
     resumeUrl: data.resume_url ?? "/resume.pdf",
     photoUrl: isAllowedImageUrl(data.photo_url) ? data.photo_url : "/profile.jpg",
@@ -272,6 +276,84 @@ export async function getTimeline(): Promise<TimelineItem[]> {
   return sortTimelineChronologically(requireRows("getTimeline", data, error).map(mapTimeline));
 }
 
+
+const ENGAGEMENT_SETUP_CODES = new Set(["42P01", "PGRST200", "PGRST202", "PGRST204", "PGRST205"]);
+export function isEngagementSetupError(error: QueryError): boolean {
+  if (!error) return false;
+  return Boolean(
+    (error.code && ENGAGEMENT_SETUP_CODES.has(error.code)) ||
+      /blog_(likes|comments)|blog_like_counts|blog_comment_counts|blog_comments_public|schema cache|does not exist/i.test(error.message ?? ""),
+  );
+}
+
+function emptyEngagement(postId: string, setupRequired = false): BlogEngagement {
+  return { postId, likeCount: 0, commentCount: 0, comments: [], setupRequired };
+}
+
+export async function getBlogEngagementMap(posts: BlogPost[]): Promise<Map<string, BlogEngagement>> {
+  const result = new Map(posts.map((post) => [post.id, emptyEngagement(post.id)]));
+  if (posts.length === 0) return result;
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    posts.forEach((post) => result.set(post.id, emptyEngagement(post.id, true)));
+    return result;
+  }
+  const ids = posts.map((post) => post.id);
+  const [likes, commentCounts, comments] = await Promise.all([
+    supabase.from("blog_like_counts").select("post_id, like_count").in("post_id", ids),
+    supabase.from("blog_comment_counts").select("post_id, comment_count").in("post_id", ids),
+    supabase.from("blog_comments_public").select("id, post_id, author_name, body, created_at").in("post_id", ids).order("created_at", { ascending: false }).limit(200),
+  ]);
+  if (isEngagementSetupError(likes.error) || isEngagementSetupError(commentCounts.error) || isEngagementSetupError(comments.error)) {
+    posts.forEach((post) => result.set(post.id, emptyEngagement(post.id, true)));
+    return result;
+  }
+  throwOnError("getBlogEngagement.likes", likes.error);
+  throwOnError("getBlogEngagement.commentCounts", commentCounts.error);
+  throwOnError("getBlogEngagement.comments", comments.error);
+  for (const row of likes.data ?? []) {
+    const item = result.get(row.post_id);
+    if (item) item.likeCount = Number(row.like_count ?? 0);
+  }
+  for (const row of commentCounts.data ?? []) {
+    const item = result.get(row.post_id);
+    if (item) item.commentCount = Number(row.comment_count ?? 0);
+  }
+  for (const row of comments.data ?? []) {
+    const item = result.get(row.post_id);
+    if (!item) continue;
+    item.comments.push({
+      id: row.id, postId: row.post_id, authorName: row.author_name,
+      body: row.body, status: "approved", createdAt: row.created_at,
+    });
+  }
+  return result;
+}
+
+export async function getBlogEngagement(post: BlogPost): Promise<BlogEngagement> {
+  return (await getBlogEngagementMap([post])).get(post.id) ?? emptyEngagement(post.id, true);
+}
+
+export async function getAdminBlogComments(): Promise<{ comments: BlogComment[]; setupRequired: boolean }> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return adminUnavailable({ comments: [], setupRequired: true });
+  const { data, error } = await supabase
+    .from("blog_comments")
+    .select("id, post_id, author_name, body, status, created_at, blog_posts(slug, title)")
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (isEngagementSetupError(error)) return { comments: [], setupRequired: true };
+  throwOnError("getAdminBlogComments", error);
+  return {
+    setupRequired: false,
+    comments: (data ?? []).map((row: any) => ({
+      id: row.id, postId: row.post_id, authorName: row.author_name, body: row.body,
+      status: row.status, createdAt: row.created_at,
+      postSlug: row.blog_posts?.slug, postTitle: row.blog_posts?.title,
+    })),
+  };
+}
+
 /* ---------------- Admin reads (RLS + middleware restrict these) ---------------- */
 
 export async function getAdminProjects(): Promise<Project[]> {
@@ -365,10 +447,14 @@ export async function getAnalytics(): Promise<Analytics> {
       unreadMessages: 0,
       totalProjects: 0,
       totalBlogPosts: 0,
+      totalBlogLikes: 0,
+      totalBlogComments: 0,
+      hiddenBlogComments: 0,
+      engagementSetupRequired: true,
       mostViewedProject: null,
     });
   }
-  const [views, unread, projects, posts, mostViewed] = await Promise.all([
+  const [views, unread, projects, posts, mostViewed, likes, comments, hiddenComments] = await Promise.all([
     supabase.from("page_views").select("id", { count: "exact", head: true }),
     supabase.from("messages").select("id", { count: "exact", head: true }).eq("is_read", false),
     supabase.from("projects").select("id", { count: "exact", head: true }),
@@ -380,17 +466,30 @@ export async function getAnalytics(): Promise<Analytics> {
       .order("view_count", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase.from("blog_likes").select("id", { count: "exact", head: true }),
+    supabase.from("blog_comments").select("id", { count: "exact", head: true }).eq("status", "approved"),
+    supabase.from("blog_comments").select("id", { count: "exact", head: true }).eq("status", "hidden"),
   ]);
   throwOnError("getAnalytics.pageViews", views.error);
   throwOnError("getAnalytics.unreadMessages", unread.error);
   throwOnError("getAnalytics.projects", projects.error);
   throwOnError("getAnalytics.blogPosts", posts.error);
   throwOnError("getAnalytics.mostViewedProject", mostViewed.error);
+  const engagementSetupRequired = [likes.error, comments.error, hiddenComments.error].some(isEngagementSetupError);
+  if (!engagementSetupRequired) {
+    throwOnError("getAnalytics.blogLikes", likes.error);
+    throwOnError("getAnalytics.blogComments", comments.error);
+    throwOnError("getAnalytics.hiddenBlogComments", hiddenComments.error);
+  }
   return {
     totalPageViews: views.count ?? 0,
     unreadMessages: unread.count ?? 0,
     totalProjects: projects.count ?? 0,
     totalBlogPosts: posts.count ?? 0,
+    totalBlogLikes: engagementSetupRequired ? 0 : likes.count ?? 0,
+    totalBlogComments: engagementSetupRequired ? 0 : comments.count ?? 0,
+    hiddenBlogComments: engagementSetupRequired ? 0 : hiddenComments.count ?? 0,
+    engagementSetupRequired,
     mostViewedProject: mostViewed.data
       ? { title: mostViewed.data.title, slug: mostViewed.data.slug, viewCount: mostViewed.data.view_count ?? 0 }
       : null,

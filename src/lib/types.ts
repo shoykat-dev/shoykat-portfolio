@@ -7,6 +7,8 @@ export interface Profile {
   bio: string;
   location: string;
   email: string;
+  phone: string;
+  availability: string;
   githubUsername: string;
   resumeUrl: string;
   photoUrl: string | null;
@@ -83,10 +85,33 @@ export interface Message {
   createdAt: string;
 }
 
+export interface BlogComment {
+  id: string;
+  postId: string;
+  postSlug?: string;
+  postTitle?: string;
+  authorName: string;
+  body: string;
+  status: "approved" | "hidden";
+  createdAt: string;
+}
+
+export interface BlogEngagement {
+  postId: string;
+  likeCount: number;
+  commentCount: number;
+  comments: BlogComment[];
+  setupRequired: boolean;
+}
+
 export interface Analytics {
   totalPageViews: number;
   unreadMessages: number;
   totalProjects: number;
   totalBlogPosts: number;
+  totalBlogLikes: number;
+  totalBlogComments: number;
+  hiddenBlogComments: number;
+  engagementSetupRequired: boolean;
   mostViewedProject: { title: string; slug: string; viewCount: number } | null;
 }

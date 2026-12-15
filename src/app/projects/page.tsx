@@ -32,15 +32,15 @@ export default async function ProjectsPage({
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+    <div className="section-shell py-14 sm:py-20">
       <SectionHeading
         id="projects-heading"
         level={1}
-        title="Projects"
+        eyebrow="Selected work" title="Projects"
         description="Loaded from the database. Search by title, summary or tag, and combine multiple tags to narrow the list."
       />
 
-      <form key={`${query}|${selectedTags.join(",")}`} method="get" className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <form key={`${query}|${selectedTags.join(",")}`} method="get" className="editorial-card mb-8 rounded-[1.5rem] p-5 sm:p-6">
         <Label htmlFor="project-search">Search projects</Label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input

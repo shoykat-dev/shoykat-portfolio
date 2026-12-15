@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#854d0e"/>
-      <stop offset="1" stop-color="#713f12"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="675" fill="url(#g)"/>
-  <circle cx="1040" cy="110" r="190" fill="#ffffff" opacity="0.08"/>
-  <circle cx="120" cy="600" r="150" fill="#ffffff" opacity="0.06"/>
-  <rect x="90" y="250" width="72" height="10" rx="5" fill="#ffffff" opacity="0.85"/>
-  <text x="90" y="345" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="bold" fill="#ffffff">Speed &amp; SEO</text>
-  <text x="92" y="405" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#ffffff" opacity="0.85">Optimisation work</text>
-  <text x="92" y="590" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#ffffff" opacity="0.7">Shoykat Hossain Sabbir</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Speed &amp; SEO">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e40af"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="105" cy="90" r="210" fill="#ffffff" opacity="0.06"/><circle cx="1120" cy="640" r="260" fill="#fbbf24" opacity="0.10"/>
+  <path d="M760 500 A250 250 0 0 1 1110 500" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="42" stroke-linecap="round"/><path d="M760 500 A250 250 0 0 1 1040 300" fill="none" stroke="#fbbf24" stroke-width="42" stroke-linecap="round"/><path d="M935 500 L1045 330" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/><circle cx="935" cy="500" r="28" fill="#ffffff"/>
+  <rect x="88" y="218" width="76" height="10" rx="5" fill="#fbbf24"/>
+  <text x="88" y="318" font-family="Georgia, Times New Roman, serif" font-size="68" font-weight="bold" fill="#ffffff">Speed &amp; SEO</text>
+  <text x="92" y="382" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="#e0e7ff">Measured optimisation</text>
+  <text x="92" y="590" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#fbbf24">SHOYKAT HOSSAIN SABBIR</text>
 </svg>

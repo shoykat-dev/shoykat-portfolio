@@ -148,3 +148,42 @@ tracking validates published entities and only marks success after the
 server confirms, and accessibility/print/metadata issues from the audit
 were addressed. Typecheck, lint and production build pass locally; live
 verification is still pending per the checklist rule.
+
+
+## Professional redesign pass (local, 2026-12-15)
+
+Implemented locally only; not committed, pushed or deployed in this pass, and
+the live database has not been updated yet.
+
+- Distinct royal indigo/blue + amber editorial design (cool ivory light theme,
+  charcoal-navy dark theme, Georgia display headings), deliberately different
+  from the reference portfolio's colours, copy, visuals and layout details.
+- Header monogram, home-section scrollspy, Blog CTA, segmented theme toggle
+  and accessible mobile drawer with section + route links.
+- Hero availability badge, gradient name, typing roles, three CTAs, accessible
+  resume PDF modal, distinctive photo frame and floating skill buttons that
+  scroll to/highlight skills.
+- Dynamic stats from published project/skill/article counts plus BSc CSE
+  running status; About/education/focus areas; accessible experience tabs;
+  services cards; client-side project filter pills; category skill cards;
+  restyled GitHub section; richer footer and back-to-top.
+- Blog cards/detail show covers (with category fallback), author, views,
+  likes and comments. Likes/comments are database-backed through
+  `/api/blog/like` and `/api/blog/comments`, with salted visitor hashes,
+  validation, honeypot, burst limiting and duplicate guards. Admin comment
+  moderation lives at `/admin/comments`; dashboard analytics include likes
+  and approved comments when the migration is present.
+- Split contact panel with copy-email feedback, phone, location, GitHub, CV
+  download and the existing database-backed form on home and `/contact`.
+- Original indigo/amber geometric SVG covers refreshed for all projects and
+  added for the three seeded blog posts.
+- New idempotent migration
+  `supabase/migrations/20261215000004_redesign_engagement.sql` adds profile
+  phone/availability, corrects Personal Portfolio links, creates
+  `blog_likes`/`blog_comments`, indexes, RLS, least-privilege grants and safe
+  public views. The same schema is folded into the base schema/seed for fresh
+  setups. Code tolerates the pre-migration live DB.
+- Remaining live blockers are unchanged: Supabase login is required to apply
+  hardening + redesign migrations and verify admin CRUD/moderation; deployment
+  and live responsive/checklist verification still need to happen before any
+  checklist item is ticked.
