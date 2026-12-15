@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 /**
@@ -18,6 +18,7 @@ export function ViewTracker({
   entitySlug?: string;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   useEffect(() => {
     const key = entityType && entitySlug ? `view:${entityType}:${entitySlug}` : `view:path:${pathname}`;
     try {
@@ -42,12 +43,13 @@ export function ViewTracker({
           } catch {
             // Ignore: server-side dedupe still applies.
           }
+          if (entityType && entitySlug) router.refresh();
         }
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [pathname, entityType, entitySlug]);
+  }, [pathname, entityType, entitySlug, router]);
   return null;
 }

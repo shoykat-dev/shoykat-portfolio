@@ -60,7 +60,7 @@ export function BlogCard({ post, engagement, authorName }: { post: BlogPost; eng
         <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-[var(--muted-foreground)]">{post.excerpt}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
           {!authorName && <><span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" aria-hidden />{formatDate(post.publishedAt)}</span><span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" aria-hidden />{readingTime(post.contentMd)} min read</span></>}
-          <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" aria-hidden />{post.viewCount} views</span>
+          <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" aria-hidden />{post.viewCount} {post.viewCount === 1 ? "view" : "views"}</span>
           {post.tags.slice(0, 3).map((tag) => <span key={tag} className="rounded-full bg-[var(--muted)] px-2.5 py-1 font-semibold">#{tag}</span>)}
         </div>
         <div className="mt-5 border-t border-[var(--border)] pt-4">

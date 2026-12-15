@@ -49,7 +49,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         <Badge>{post.category}</Badge>
         <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" aria-hidden />{formatDate(post.publishedAt)}</span>
         <span className="inline-flex items-center gap-1"><Clock3 className="h-4 w-4" aria-hidden />{readingTime(post.contentMd)} min read</span>
-        <span className="inline-flex items-center gap-1"><Eye className="h-4 w-4" aria-hidden />{post.viewCount} views</span>
+        <span className="inline-flex items-center gap-1"><Eye className="h-4 w-4" aria-hidden />{post.viewCount} {post.viewCount === 1 ? "view" : "views"}</span>
         {post.tags.map((tag) => <span key={tag} className="rounded-full bg-[var(--muted)] px-2.5 py-1 text-xs font-semibold">#{tag}</span>)}
       </div>
       <Image src={cover} alt={`${post.title} cover image`} width={1200} height={675} unoptimized={isSvgImageUrl(cover)} className="mt-8 aspect-[16/9] w-full rounded-[1.6rem] border border-[var(--border)] object-cover shadow-[var(--shadow)]" />

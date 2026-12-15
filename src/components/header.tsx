@@ -40,15 +40,46 @@ export function Header({ name }: { name: string }) {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const sections = SECTION_LINKS.map((link) => document.getElementById(link.id)).filter(Boolean) as HTMLElement[];
-    if (!sections.length) return;
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActiveSection(visible.target.id);
-    }, { rootMargin: "-28% 0px -58% 0px", threshold: [0.05, 0.2, 0.5] });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    const updateActiveSection = () => {
+      const marker = window.innerHeight * 0.38;
+      let current = "home";
+      for (const link of SECTION_LINKS) {
+        const section = document.getElementById(link.id);
+        if (section && section.getBoundingClientRect().top <= marker) current = link.id;
+      }
+      setActiveSection(current);
+    };
+    const scrollToHash = () => {
+      const id = window.location.hash.slice(1);
+      if (!SECTION_LINKS.some((link) => link.id === id)) return;
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "auto", block: "start" });
+        updateActiveSection();
+      });
+    };
+    updateActiveSection();
+    scrollToHash();
+    const hashTimer = window.setTimeout(scrollToHash, 350);
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    window.addEventListener("hashchange", scrollToHash);
+    return () => {
+      window.clearTimeout(hashTimer);
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+      window.removeEventListener("hashchange", scrollToHash);
+    };
   }, [pathname]);
+
+  const handleSectionClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (pathname !== "/") return;
+    const section = document.getElementById(id);
+    if (!section) return;
+    event.preventDefault();
+    window.history.pushState(null, "", `/#${id}`);
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveSection(id);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -70,7 +101,10 @@ export function Header({ name }: { name: string }) {
     return () => { document.removeEventListener("keydown", onKey); media.removeEventListener("change", onBreakpoint); document.body.style.overflow = ""; };
   }, [open, closeDrawer]);
 
-  const sectionActive = (id: string) => pathname === "/" && activeSection === id;
+  const sectionActive = (id: string) =>
+    (pathname === "/" && activeSection === id) ||
+    (id === "projects" && pathname.startsWith("/projects")) ||
+    (id === "contact" && pathname === "/contact");
 
   return (
     <header className="site-header sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-xl">
@@ -85,7 +119,7 @@ export function Header({ name }: { name: string }) {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {SECTION_LINKS.map((link) => (
-            <Link key={link.id} href={link.href} aria-current={sectionActive(link.id) ? "location" : undefined}
+            <Link key={link.id} href={link.href} onClick={(event) => handleSectionClick(event, link.id)} aria-current={sectionActive(link.id) ? "location" : undefined}
               className={cn("rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-[var(--muted)]", sectionActive(link.id) && "bg-[var(--accent-soft)] text-[var(--accent-strong)]")}>
               {link.label}
             </Link>
@@ -116,7 +150,7 @@ export function Header({ name }: { name: string }) {
             </div>
             <nav aria-label="Mobile sections" className="flex flex-col gap-1">
               {SECTION_LINKS.map((link) => (
-                <Link key={link.id} href={link.href} onClick={() => closeDrawer(false)} aria-current={sectionActive(link.id) ? "location" : undefined}
+                <Link key={link.id} href={link.href} onClick={(event) => { handleSectionClick(event, link.id); closeDrawer(false); }} aria-current={sectionActive(link.id) ? "location" : undefined}
                   className={cn("rounded-2xl px-4 py-3 font-semibold hover:bg-[var(--muted)]", sectionActive(link.id) && "bg-[var(--accent-soft)] text-[var(--accent-strong)]")}>{link.label}</Link>
               ))}
             </nav>
