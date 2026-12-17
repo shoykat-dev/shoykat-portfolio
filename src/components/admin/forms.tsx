@@ -10,7 +10,7 @@ import {
   saveSkillAction,
   saveTimelineAction,
 } from "@/lib/actions";
-import { slugify } from "@/lib/utils";
+import { slugify, slugifyInput } from "@/lib/utils";
 import type { BlogPost, Project, Skill, TimelineItem } from "@/lib/types";
 
 function StatusSelect({ defaultValue }: { defaultValue?: string }) {
@@ -38,7 +38,7 @@ export function ProjectForm({ project }: { project?: Project }) {
       </div>
       <div>
         <Label htmlFor="slug">Slug</Label>
-        <Input id="slug" name="slug" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        <Input id="slug" name="slug" value={slug} onChange={(e) => setSlug(slugifyInput(e.target.value))} />
       </div>
       <div className="sm:col-span-2">
         <Label htmlFor="summary">Summary</Label>
@@ -107,7 +107,7 @@ export function BlogForm({ post }: { post?: BlogPost }) {
       </div>
       <div>
         <Label htmlFor="slug">Slug</Label>
-        <Input id="slug" name="slug" value={slug} onChange={(e) => setSlug(slugify(e.target.value))} />
+        <Input id="slug" name="slug" value={slug} onChange={(e) => setSlug(slugifyInput(e.target.value))} />
       </div>
       <div className="sm:col-span-2">
         <Label htmlFor="excerpt">Excerpt</Label>

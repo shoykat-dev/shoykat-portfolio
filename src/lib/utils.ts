@@ -7,6 +7,12 @@ export function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
 }
 
+/** Slug field typing: keep a trailing hyphen so users can type the next word. */
+export function slugifyInput(value: string) {
+  const cleaned = value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "");
+  return cleaned;
+}
+
 export function readingTime(markdown: string) {
   const words = markdown.replace(/[#>*`\-]/g, " ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
