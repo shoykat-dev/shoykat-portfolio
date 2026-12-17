@@ -22,6 +22,12 @@ export default function AdminResetPasswordPage() {
     (async () => {
       const code = new URLSearchParams(window.location.search).get("code");
       if (code) await supabase.auth.exchangeCodeForSession(code).catch(() => null);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const accessToken = hash.get("access_token");
+      const refreshToken = hash.get("refresh_token");
+      if (accessToken && refreshToken) {
+        await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).catch(() => null);
+      }
       const { data } = await supabase.auth.getSession();
       if (data.session) setReady(true);
       else setMessage("This reset link is invalid or expired. Request a new password recovery email.");
