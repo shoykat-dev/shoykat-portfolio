@@ -9,7 +9,7 @@ import { isAdminEmail, isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdminRoute = pathname.startsWith("/admin");
-  const isLoginRoute = pathname === "/admin/login";
+  const isLoginRoute = pathname === "/admin/login" || pathname === "/admin/reset-password";
 
   if (!isSupabaseConfigured) {
     if (isAdminRoute && !isLoginRoute) {
