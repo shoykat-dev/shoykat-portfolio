@@ -1,7 +1,10 @@
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3730a3"/><text x="32" y="42" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" fill="#fbbf24" text-anchor="middle">SH</text></svg>`;
+const png = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAD70lEQVR42u2bbWxTVRjHf/d2L33Z1gHddK6DzS1s1LHgIm4UFxE2jZGh8YMRCh9I5IuBRLNMgoEPJhgj0RAThKBoxLeFarKQaZAQ02Rhxomp00VcGYOxt4J0ZVtZ2721fiurXbt2RrLdnufbuXme3v5/53/OPfdJrkQCUbXuiyBLINo7dknx5kpKEb1QGLKSxcejQVKq8HjdICeL+Gja5GQRH02jTJKHnEyzP5dWOdnE/xuCWALJDkBKRvsLBwgAAoAAIAAIAAKAACAACACQstBCvc7L1qrfqFpzlaIHb5Oh8TM9rWLUq2HMq8E1koVjIA/HQB5d/Q/hGs0Mq//otVOYVg3GvMfUtIqnGg8C8Mxjf3DI0jzv/3r3TD0tP1f+v+8CNeUODmw/S5bWR9ufq2mymbl+M4dxv5rsjHHWFvazffNPmFbeE/hkwyFmApGGm0vYVz9u5MR3tVHv//3hI+h1vtDYP5lK7f43748D1hXf4PBuKyo5wOUb+Rz49GUCgXu9RtdoJrbfTbR2lvH2bitPlDuUtQfse/48KjkAwCVHcZj42TETkDlirWdqRqUcALnZY5QWOENjrXoiZr7bo8PeXaicTTBv+UjE+rW2VuMczo5a03Byp3IcIEnh+2WW1seX+z/kjZdaqCzpDS0NxT4Gh4aXRVxLT51m2wY72zbY8U6k0dGzCnt3EZccxfQ4c5UF4O+RLBz9eWH7wOzQpk9iNnVjNnUDMOhahrW1mua29VE3yyV3EHr/2+f44NXP0aRPzpubb7jD6y+eY1PFXzR+vAP/ZGpc97BsacOypW1xArjcl8+eo3vY98J5qsquxlXzaEkvrzxr49jZp+PKT/QgdN+Pwr23DDSctGA0uKlZ28X60mtUFPWhTpuKWlNfbed4S92iWwop/6V4wLWcJpuZJpuZFFWANSsHeby0h7rKTow57rBcnXqC/BVu+m+vUObb4PSMTOf1Aj75YRM73tnL6Qs1ETmaGA5ZMgAuHn2LY3s/i5kTCEqcOreZu/70sOvDngxl9AMqivowGtwxc4JB8Hg1oXHP0AMMjykEgCwHOWhpRhvjUbja6AwdnQNBieMtdcpqiJQXDnC68QRf28z8euVhbt3RI0mQox9j4yNX2Fl7EYDRcQ3vfbOV9q7iRQkg4YaIQe+hrGCIUqOTUqMTQ/YYmRo/mVof2rRJJqZScXt0XLuZyy9dJVywl3PXp474nSXdEVJSiK6wACAACAACgAAgAAgAAoAAkKwAEvnASGnR3rFLEg4QAEjsOzsl2T/MAckEYbZWsQSikUmG2Z/TAUqGMJe2mGKV0i+MNanyQguVIH5eByxVRyQycf8AUXptsS01ZUoAAAAASUVORK5CYII=",
+  "base64",
+);
 
 export function GET() {
-  return new Response(svg, {
-    headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" },
+  return new Response(png, {
+    headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" },
   });
 }
