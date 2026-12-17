@@ -280,9 +280,12 @@ export async function getTimeline(): Promise<TimelineItem[]> {
 const ENGAGEMENT_SETUP_CODES = new Set(["42P01", "PGRST200", "PGRST202", "PGRST204", "PGRST205"]);
 export function isEngagementSetupError(error: QueryError): boolean {
   if (!error) return false;
+  // A unique-violation message names the constraint (blog_likes_..._key);
+  // that is a duplicate like/comment, not a missing-table setup problem.
+  if (error.code === "23505") return false;
   return Boolean(
     (error.code && ENGAGEMENT_SETUP_CODES.has(error.code)) ||
-      /blog_(likes|comments)|blog_like_counts|blog_comment_counts|blog_comments_public|schema cache|does not exist/i.test(error.message ?? ""),
+      /relation .* does not exist|could not find the (table|function)|schema cache/i.test(error.message ?? ""),
   );
 }
 

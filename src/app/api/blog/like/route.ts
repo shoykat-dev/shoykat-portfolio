@@ -5,33 +5,53 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { rateLimited, visitorHash } from "@/lib/visitor";
 
 const schema = z.object({ slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120) });
+const setup = () => NextResponse.json(
+  { ok: false, setupRequired: true, error: "Likes will be available after the database update is applied." },
+  { status: 202 },
+);
+
+type LikeRow = { liked: boolean; like_count: number };
+
+export async function GET(request: NextRequest) {
+  const parsed = schema.safeParse({ slug: request.nextUrl.searchParams.get("slug") ?? "" });
+  if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid article." }, { status: 400 });
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return setup();
+  const { data, error } = await supabase.rpc("blog_like_status", {
+    p_slug: parsed.data.slug,
+    p_visitor_hash: visitorHash(request, "blog-like"),
+  });
+  if (error) {
+    if (isEngagementSetupError(error)) return setup();
+    return NextResponse.json({ ok: false, error: "Like status could not be loaded." }, { status: 500 });
+  }
+  const row = (data as LikeRow[] | null)?.[0];
+  return NextResponse.json({ ok: true, liked: Boolean(row?.liked), likeCount: Number(row?.like_count ?? 0) });
+}
 
 export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid article." }, { status: 400 });
   const supabase = await createSupabaseServerClient();
-  if (!supabase) return NextResponse.json({ ok: false, setupRequired: true, error: "Likes will be available after the database update is applied." }, { status: 202 });
-
-  const { data: post, error: postError } = await supabase.from("blog_posts").select("id").eq("slug", parsed.data.slug).eq("status", "published").maybeSingle();
-  if (postError) return NextResponse.json({ ok: false, error: "Like could not be saved." }, { status: 500 });
-  if (!post) return NextResponse.json({ ok: false, error: "Article not found." }, { status: 404 });
+  if (!supabase) return setup();
 
   const hash = visitorHash(request, "blog-like");
-  if (rateLimited(`like:${hash}`, 30)) return NextResponse.json({ ok: false, error: "Please wait a moment before trying again." }, { status: 429 });
-
-  const inserted = await supabase.from("blog_likes").insert({ post_id: post.id, visitor_hash: hash });
-  let liked = true;
-  if (inserted.error) {
-    if (isEngagementSetupError(inserted.error)) {
-      return NextResponse.json({ ok: false, setupRequired: true, error: "Likes will be available after the database update is applied." }, { status: 202 });
-    }
-    if (inserted.error.code !== "23505") return NextResponse.json({ ok: false, error: "Like could not be saved." }, { status: 500 });
-    const removed = await supabase.from("blog_likes").delete().eq("post_id", post.id).eq("visitor_hash", hash);
-    if (removed.error) return NextResponse.json({ ok: false, error: "Like could not be removed." }, { status: 500 });
-    liked = false;
+  if (rateLimited(`like:${hash}`, 30)) {
+    return NextResponse.json({ ok: false, error: "Please wait a moment before trying again." }, { status: 429 });
   }
 
-  const { data: countRow, error: countError } = await supabase.from("blog_like_counts").select("like_count").eq("post_id", post.id).maybeSingle();
-  if (countError && !isEngagementSetupError(countError)) console.error("[blog-like] count failed", countError);
-  return NextResponse.json({ ok: true, liked, likeCount: Number(countRow?.like_count ?? (liked ? 1 : 0)) });
+  const { data, error } = await supabase.rpc("toggle_blog_like", {
+    p_slug: parsed.data.slug,
+    p_visitor_hash: hash,
+  });
+  if (error) {
+    if (isEngagementSetupError(error)) return setup();
+    if (/article not found/i.test(error.message ?? "")) {
+      return NextResponse.json({ ok: false, error: "Article not found." }, { status: 404 });
+    }
+    console.error("[blog-like] toggle failed", error);
+    return NextResponse.json({ ok: false, error: "Like could not be saved." }, { status: 500 });
+  }
+  const row = (data as LikeRow[] | null)?.[0];
+  return NextResponse.json({ ok: true, liked: Boolean(row?.liked), likeCount: Number(row?.like_count ?? 0) });
 }

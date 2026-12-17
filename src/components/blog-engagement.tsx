@@ -1,18 +1,48 @@
 "use client";
 
 import { Heart, MessageCircle } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "./ui/button";
 import { Input, Label, Textarea } from "./ui/input";
 import { cn, formatDate } from "@/lib/utils";
 import type { BlogComment, BlogEngagement, BlogPost, Profile } from "@/lib/types";
 
+type EngagementSync = { slug: string; liked?: boolean; likeCount?: number; commentCount?: number };
+const SYNC_EVENT = "blog-engagement-sync";
+function broadcastSync(detail: EngagementSync) {
+  window.dispatchEvent(new CustomEvent<EngagementSync>(SYNC_EVENT, { detail }));
+}
+
 export function BlogEngagementBar({ post, engagement, compact = false }: { post: BlogPost; engagement?: BlogEngagement; compact?: boolean }) {
   const [likeCount, setLikeCount] = useState(engagement?.likeCount ?? 0);
+  const [commentCount, setCommentCount] = useState(engagement?.commentCount ?? 0);
   const [liked, setLiked] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const setupRequired = engagement?.setupRequired;
+
+  // Restore this visitor's liked state (the count alone does not show it)
+  // and keep duplicate bars on the same article in sync.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/blog/like?slug=${encodeURIComponent(post.slug)}`)
+      .then((response) => response.json().catch(() => null))
+      .then((result: { ok?: boolean; liked?: boolean; likeCount?: number } | null) => {
+        if (cancelled || !result?.ok) return;
+        setLiked(Boolean(result.liked));
+        if (typeof result.likeCount === "number") setLikeCount(result.likeCount);
+      })
+      .catch(() => {});
+    function onSync(event: Event) {
+      const detail = (event as CustomEvent<EngagementSync>).detail;
+      if (!detail || detail.slug !== post.slug) return;
+      if (typeof detail.liked === "boolean") setLiked(detail.liked);
+      if (typeof detail.likeCount === "number") setLikeCount(detail.likeCount);
+      if (typeof detail.commentCount === "number") setCommentCount(detail.commentCount);
+    }
+    window.addEventListener(SYNC_EVENT, onSync);
+    return () => { cancelled = true; window.removeEventListener(SYNC_EVENT, onSync); };
+  }, [post.slug]);
 
   async function toggleLike() {
     if (pending) return;
@@ -21,7 +51,12 @@ export function BlogEngagementBar({ post, engagement, compact = false }: { post:
       const response = await fetch("/api/blog/like", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: post.slug }) });
       const result = await response.json().catch(() => null) as { ok?: boolean; liked?: boolean; likeCount?: number; error?: string } | null;
       if (!response.ok || !result?.ok) setMessage(result?.error ?? "Like could not be saved.");
-      else { setLiked(Boolean(result.liked)); setLikeCount(Number(result.likeCount ?? likeCount)); }
+      else {
+        const nextLiked = Boolean(result.liked);
+        const nextCount = Number(result.likeCount ?? likeCount);
+        setLiked(nextLiked); setLikeCount(nextCount);
+        broadcastSync({ slug: post.slug, liked: nextLiked, likeCount: nextCount });
+      }
     } catch { setMessage("Like could not be saved. Check your connection and try again."); }
     finally { setPending(false); }
   }
@@ -34,7 +69,7 @@ export function BlogEngagementBar({ post, engagement, compact = false }: { post:
           <Heart className={cn("h-4 w-4", liked && "fill-current")} aria-hidden /> {likeCount} {likeCount === 1 ? "like" : "likes"}
         </button>
         <a href={`/blog/${post.slug}#comments`} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 font-bold hover:border-[var(--amber)]">
-          <MessageCircle className="h-4 w-4" aria-hidden /> {engagement?.commentCount ?? 0} comments
+          <MessageCircle className="h-4 w-4" aria-hidden /> {commentCount} {commentCount === 1 ? "comment" : "comments"}
         </a>
         {setupRequired && !compact && <span className="text-xs text-[var(--muted-foreground)]">Engagement activates after the database update.</span>}
       </div>
@@ -63,7 +98,14 @@ export function BlogComments({ post, profile, engagement }: { post: BlogPost; pr
       });
       const result = await response.json().catch(() => null) as { ok?: boolean; comment?: BlogComment; error?: string } | null;
       if (!response.ok || !result?.ok || !result.comment) setMessage(result?.error ?? "Comment could not be saved.");
-      else { setComments((current) => [result.comment!, ...current]); setBody(""); setOk(true); setMessage("Thanks — your comment is now visible."); }
+      else {
+        setComments((current) => {
+          const next = [result.comment!, ...current];
+          broadcastSync({ slug: post.slug, commentCount: next.length });
+          return next;
+        });
+        setBody(""); setOk(true); setMessage("Thanks — your comment is now visible.");
+      }
     } catch { setMessage("Comment could not be saved. Check your connection and try again."); }
     finally { setPending(false); }
   }
