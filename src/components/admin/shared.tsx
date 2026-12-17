@@ -1,7 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
 export function DeleteButton({
@@ -13,18 +13,23 @@ export function DeleteButton({
   id: string;
   label: string;
 }) {
-  return (
-    <form
-      action={action}
-      onSubmit={(event) => {
-        if (!window.confirm(`Delete ${label}? This cannot be undone.`)) event.preventDefault();
-      }}
-    >
-      <input type="hidden" name="id" value={id} />
-      <Button type="submit" variant="danger" size="sm" aria-label={`Delete ${label}`}>
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <Button type="button" variant="danger" size="sm" aria-label={`Delete ${label}`} onClick={() => setConfirming(true)}>
         <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
       </Button>
-    </form>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="text-xs font-bold">Delete {label}?</span>
+      <form action={action}>
+        <input type="hidden" name="id" value={id} />
+        <Button type="submit" variant="danger" size="sm" aria-label={`Confirm delete ${label}`}>Yes, delete</Button>
+      </form>
+      <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>Cancel</Button>
+    </span>
   );
 }
 
