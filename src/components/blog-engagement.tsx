@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, MessageCircle } from "lucide-react";
+import { Check, Heart, MessageCircle, Share2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "./ui/button";
 import { Input, Label, Textarea } from "./ui/input";
@@ -18,6 +18,7 @@ export function BlogEngagementBar({ post, engagement, compact = false }: { post:
   const [commentCount, setCommentCount] = useState(engagement?.commentCount ?? 0);
   const [liked, setLiked] = useState(false);
   const [pending, setPending] = useState(false);
+  const [shared, setShared] = useState(false);
   const [message, setMessage] = useState("");
   const setupRequired = engagement?.setupRequired;
 
@@ -71,6 +72,16 @@ export function BlogEngagementBar({ post, engagement, compact = false }: { post:
         <a href={`/blog/${post.slug}#comments`} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 font-bold hover:border-[var(--amber)]">
           <MessageCircle className="h-4 w-4" aria-hidden /> {commentCount} {commentCount === 1 ? "comment" : "comments"}
         </a>
+        <button type="button" onClick={async () => {
+            const url = `${window.location.origin}/blog/${post.slug}`;
+            try {
+              if (navigator.share) await navigator.share({ title: post.title, url });
+              else { await navigator.clipboard.writeText(url); setShared(true); window.setTimeout(() => setShared(false), 2200); }
+            } catch { /* user cancelled share */ }
+          }} aria-label={`Share ${post.title}`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 font-bold transition hover:border-[var(--amber)]">
+          {shared ? <Check className="h-4 w-4" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />} {shared ? "Link copied" : "Share"}
+        </button>
         {setupRequired && !compact && <span className="text-xs text-[var(--muted-foreground)]">Engagement activates after the database update.</span>}
       </div>
       {message && <p role="status" className="mt-2 text-xs font-semibold text-red-700 dark:text-red-300">{message}</p>}
