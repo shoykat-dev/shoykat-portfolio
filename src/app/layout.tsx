@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { AuthHashRedirect } from "@/components/auth-hash-redirect";
 import { BackToTop } from "@/components/back-to-top";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           >
             Skip to main content
           </a>
+          <AuthHashRedirect />
           <Header name={profile.name} />
           <main id="main-content" tabIndex={-1} className="min-h-[70vh] outline-none">
             {children}
