@@ -129,7 +129,7 @@ export function Header({ name }: { name: string }) {
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
           <Link href="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined}
-            className="hidden h-10 items-center gap-2 rounded-full bg-[var(--amber)] px-4 text-sm font-bold text-[#1f1300] shadow-sm transition hover:-translate-y-0.5 sm:inline-flex dark:text-[#1f1300]">
+            className="hidden h-10 items-center gap-2 rounded-full bg-[var(--amber)] px-4 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 sm:inline-flex dark:text-[#1f1300]">
             <PenLine className="h-4 w-4" aria-hidden /> Blog
           </Link>
           <button ref={menuButtonRef} type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-drawer" aria-label="Open navigation menu"

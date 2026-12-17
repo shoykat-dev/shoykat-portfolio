@@ -31,7 +31,7 @@ export function ContactPanel({ profile }: { profile: Profile }) {
           <div className="flex items-start gap-3">
             <Mail className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
             <span className="min-w-0 flex-1"><span className="block text-xs font-bold uppercase tracking-wider opacity-75">Email</span><a href={`mailto:${profile.email}`} className="break-all font-bold hover:underline">{profile.email}</a></span>
-            <button type="button" onClick={copyEmail} aria-label={copied ? "Email copied" : "Copy email address"} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25">
+            <button type="button" onClick={copyEmail} aria-label={copied ? "Email copied" : "Copy email address"} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25 dark:bg-black/15 dark:hover:bg-black/25">
               {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
             </button>
           </div>
@@ -40,7 +40,7 @@ export function ContactPanel({ profile }: { profile: Profile }) {
           <p className="flex items-center gap-3 font-semibold"><MapPin className="h-5 w-5" aria-hidden />{profile.location}</p>
           <a href={profile.socials.github} target="_blank" rel="noreferrer" className="flex items-center gap-3 font-bold hover:underline"><Github className="h-5 w-5" aria-hidden />github.com/{profile.githubUsername}</a>
         </div>
-        <ButtonLink href={profile.resumeUrl} download variant="outline" className="mt-8 border-white/30 bg-white text-[#312e81] hover:bg-[var(--amber-soft)] dark:bg-white dark:text-[#312e81]">
+        <ButtonLink href={profile.resumeUrl} download variant="outline" className="mt-8 border-white/30 bg-white text-[#312e81] hover:bg-[#fde68a] dark:bg-white dark:hover:bg-[#fde68a] dark:text-[#312e81]">
           <Download className="h-4 w-4" aria-hidden /> Download CV
         </ButtonLink>
       </aside>

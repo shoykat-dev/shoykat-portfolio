@@ -110,7 +110,7 @@ export function ExperienceTabs({ items }: { items: TimelineItem[] }) {
               </span>
               <span className="font-display mt-2 block text-xl font-bold leading-snug">{tab.kind === "education" ? "Study path" : tab.item.title}</span>
               <span className={cn("mt-1 block text-sm", selected ? "opacity-85" : "text-[var(--muted-foreground)]")}>{tab.kind === "education" ? "Uttara University · Magura Polytechnic Institute" : tab.item.organization}</span>
-              {tab.item.isCurrent && <span className={cn("mt-3 inline-flex rounded-full px-3 py-1 text-xs font-extrabold", selected ? "bg-[var(--amber-soft)] text-[#7c2d12]" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200")}>Current</span>}
+              {tab.item.isCurrent && <span className={cn("mt-3 inline-flex rounded-full px-3 py-1 text-xs font-extrabold", selected ? "bg-[#fbbf24] text-[#451a03]" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200")}>Current</span>}
             </button>
           );
         })}

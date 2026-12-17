@@ -24,7 +24,7 @@ export function ProjectCard({ project }: { project: Project }) {
           <div className="font-display flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-[var(--accent-soft)] to-[var(--amber-soft)] text-4xl font-bold">{project.title.slice(0, 2).toUpperCase()}</div>
         )}
         <span className="absolute left-4 top-4 rounded-full bg-black/65 px-3 py-1 text-xs font-extrabold text-white backdrop-blur">{category}</span>
-        {project.featured && <span className="absolute right-4 top-4 rounded-full bg-[var(--amber)] px-3 py-1 text-xs font-extrabold text-[#1f1300]">Featured</span>}
+        {project.featured && <span className="absolute right-4 top-4 rounded-full bg-[var(--amber)] px-3 py-1 text-xs font-extrabold text-white dark:text-[#1f1300]">Featured</span>}
       </Link>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h3 className="font-display text-2xl font-bold leading-tight"><Link href={`/projects/${project.slug}`} className="hover:text-[var(--accent)]">{project.title}</Link></h3>
