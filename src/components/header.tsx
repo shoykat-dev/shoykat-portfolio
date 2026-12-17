@@ -48,6 +48,9 @@ export function Header({ name }: { name: string }) {
         if (section && section.getBoundingClientRect().top <= marker) current = link.id;
       }
       setActiveSection(current);
+      if (current === "home" && window.location.hash === "#home") {
+        window.history.replaceState(null, "", "/");
+      }
     };
     const scrollToHash = () => {
       const id = window.location.hash.slice(1);
@@ -76,8 +79,13 @@ export function Header({ name }: { name: string }) {
     const section = document.getElementById(id);
     if (!section) return;
     event.preventDefault();
-    window.history.pushState(null, "", `/#${id}`);
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (id === "home") {
+      window.history.pushState(null, "", "/");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      window.history.pushState(null, "", `/#${id}`);
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     setActiveSection(id);
   };
 
